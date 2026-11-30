@@ -122,9 +122,6 @@ defaults write com.superlogical.rex Workspace.terminalFontName -string "Maple Mo
 defaults write com.superlogical.rex Workspace.terminalFontPointSize -int 14
 defaults write com.superlogical.rex Workspace.terminalUsesDisplayP3 -bool true
 defaults write com.superlogical.rex Workspace.cursorShadersEnabled -bool true
-defaults write com.superlogical.rex Workspace.tabStyle -string "vertical"
-defaults write com.superlogical.rex Workspace.sidebarPosition -string "left"
-defaults write com.superlogical.rex Workspace.sidebarSwipe -string "optionSwipe"
 defaults write com.superlogical.rex Workspace.appIcon -string "dark"
 defaults write com.superlogical.rex Workspace.appIconVisibility -string "dockOnly"
 defaults write com.superlogical.rex Workspace.showsActivePaneBorder -bool true
