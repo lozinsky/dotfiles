@@ -100,3 +100,12 @@ if should_brew_install stylua
 then
   brew install --no-ask stylua
 fi
+
+if should_brew_install lazygit
+then
+  brew install --no-ask lazygit
+
+  mkdir -p "$HOME/Library/Application Support/lazygit"
+
+  ln -sfn "$DOTFILES/.config/lazygit/config.yml" "$HOME/Library/Application Support/lazygit/config.yml"
+fi
