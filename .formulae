@@ -83,3 +83,20 @@ if should_brew_install gh
 then
   brew install --no-ask gh
 fi
+
+if should_brew_install neovim
+then
+  brew install --no-ask neovim
+
+  ln -sfn "$DOTFILES/.config/nvim" "$HOME/.config/nvim"
+fi
+
+if should_brew_install tree-sitter-cli
+then
+  brew install --no-ask tree-sitter-cli
+fi
+
+if should_brew_install stylua
+then
+  brew install --no-ask stylua
+fi

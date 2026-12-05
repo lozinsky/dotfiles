@@ -128,4 +128,5 @@ defaults write com.superlogical.rex Workspace.showsActivePaneBorder -bool true
 defaults write com.superlogical.rex Workspace.activePaneBorderColor -string "magenta"
 defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
 defaults write com.superlogical.rex Workspace.terminalSmoothScrolling -bool true
+defaults write com.superlogical.rex Workspace.terminalOptionKeyBehavior -string "leftActsAsAlt"
 defaults write com.superlogical.rex Workspace.customThemes -data "$(xxd -p "$DOTFILES/.config/rex/themes.json" | tr -d '\n')"
