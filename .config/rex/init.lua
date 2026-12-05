@@ -339,6 +339,33 @@ action {
 }
 
 action {
+  name  = "nvim_open",
+  title = "Open Neovim",
+  run   = function(ctx)
+    local cwd = process_foreground_cwd(ctx)
+    local ok, root = pcall(exec, { "git", "rev-parse", "--show-toplevel" }, {
+      cwd = cwd,
+    })
+
+    local split, err = rex.call("session.new_split", {
+      session_id = ctx.session_id,
+      anchor_id = ctx.block_id,
+      direction = "horizontal",
+      side = "after",
+      focus = true,
+      layout = rex.layout.block {
+        flavor = "com.superlogical.terminal.shell",
+        options = { cwd = ok and root or cwd, command = { "nvim" } },
+      },
+    })
+
+    if split == nil then
+      error(err, 0)
+    end
+  end,
+}
+
+action {
   name  = "smerge_open",
   title = "Open Sublime Merge",
   run   = function(ctx)
