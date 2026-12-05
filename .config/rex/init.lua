@@ -70,6 +70,10 @@ local function exec_in_new_window(argv, opts)
     error(err, 0)
   end
 
+  if opts.focus then
+    rex.client.queue("session.select", { session_id = opts.session_id, window_id = w.window_id })
+  end
+
   return w
 end
 
@@ -372,7 +376,12 @@ action {
   run   = function(ctx)
     local cwd = process_foreground_cwd(ctx)
 
-    exec_in_new_window({ "claude" }, { cwd = cwd, label = "Claude" })
+    exec_in_new_window({ "claude" }, {
+      cwd = cwd,
+      label = "Claude",
+      focus = true,
+      session_id = ctx.session_id
+    })
   end,
 }
 
@@ -394,7 +403,13 @@ action {
 
     for _, item in ipairs(items) do
       if item.id == session then
-        return exec_in_new_window({ "claude", "--resume", session }, { cwd = cwd, label = item.title })
+        return exec_in_new_window({ "claude", "--resume", session },
+          {
+            cwd = cwd,
+            label = item.title,
+            focus = true,
+            session_id = ctx.session_id
+          })
       end
     end
   end,
