@@ -2,22 +2,145 @@ local EXEC_TIMEOUT = 20
 local REPOS_PRUNED = { "node_modules", "worktrees", ".*" }
 local REPOS_MAX_DEPTH = 3
 local NAME_ADJECTIVES = {
-  "able", "agile", "amber", "ashen", "azure", "bold", "brave", "breezy", "bright", "brisk",
-  "calm", "clean", "clever", "coral", "cozy", "crisp", "dapper", "deft", "dusky", "eager",
-  "fair", "fleet", "frosty", "gentle", "gilded", "glad", "golden", "grand", "hazy", "humble",
-  "ideal", "ivory", "jolly", "keen", "kind", "lively", "lucky", "lunar", "mellow", "misty",
-  "mossy", "nimble", "noble", "ochre", "opal", "optic", "plucky", "proud", "quiet", "rapid",
-  "rosy", "rustic", "silky", "smart", "snowy", "solar", "sturdy", "sunny", "swift", "teal",
-  "tidy", "vivid", "warm", "wild", "wise", "witty", "zesty",
+  "able",
+  "agile",
+  "amber",
+  "ashen",
+  "azure",
+  "bold",
+  "brave",
+  "breezy",
+  "bright",
+  "brisk",
+  "calm",
+  "clean",
+  "clever",
+  "coral",
+  "cozy",
+  "crisp",
+  "dapper",
+  "deft",
+  "dusky",
+  "eager",
+  "fair",
+  "fleet",
+  "frosty",
+  "gentle",
+  "gilded",
+  "glad",
+  "golden",
+  "grand",
+  "hazy",
+  "humble",
+  "ideal",
+  "ivory",
+  "jolly",
+  "keen",
+  "kind",
+  "lively",
+  "lucky",
+  "lunar",
+  "mellow",
+  "misty",
+  "mossy",
+  "nimble",
+  "noble",
+  "ochre",
+  "opal",
+  "optic",
+  "plucky",
+  "proud",
+  "quiet",
+  "rapid",
+  "rosy",
+  "rustic",
+  "silky",
+  "smart",
+  "snowy",
+  "solar",
+  "sturdy",
+  "sunny",
+  "swift",
+  "teal",
+  "tidy",
+  "vivid",
+  "warm",
+  "wild",
+  "wise",
+  "witty",
+  "zesty",
 }
 local NAME_NOUNS = {
-  "acorn", "alder", "arbor", "aspen", "badger", "bay", "birch", "bison", "brook", "canyon",
-  "cedar", "cliff", "comet", "cove", "crane", "creek", "delta", "drum", "dune", "falcon",
-  "fern", "finch", "fjord", "fox", "glade", "grove", "harbor", "hawk", "heron", "hill",
-  "iris", "lake", "larch", "lark", "lotus", "lynx", "maple", "marsh", "meadow", "mesa",
-  "moss", "oak", "orchid", "oriole", "otter", "owl", "peak", "pebble", "pine", "plover",
-  "pond", "quail", "raven", "reef", "ridge", "river", "robin", "sage", "sparrow", "spruce",
-  "summit", "sycamore", "thistle", "tulip", "valley", "violet", "willow", "wren", "yarrow", "zephyr",
+  "acorn",
+  "alder",
+  "arbor",
+  "aspen",
+  "badger",
+  "bay",
+  "birch",
+  "bison",
+  "brook",
+  "canyon",
+  "cedar",
+  "cliff",
+  "comet",
+  "cove",
+  "crane",
+  "creek",
+  "delta",
+  "drum",
+  "dune",
+  "falcon",
+  "fern",
+  "finch",
+  "fjord",
+  "fox",
+  "glade",
+  "grove",
+  "harbor",
+  "hawk",
+  "heron",
+  "hill",
+  "iris",
+  "lake",
+  "larch",
+  "lark",
+  "lotus",
+  "lynx",
+  "maple",
+  "marsh",
+  "meadow",
+  "mesa",
+  "moss",
+  "oak",
+  "orchid",
+  "oriole",
+  "otter",
+  "owl",
+  "peak",
+  "pebble",
+  "pine",
+  "plover",
+  "pond",
+  "quail",
+  "raven",
+  "reef",
+  "ridge",
+  "river",
+  "robin",
+  "sage",
+  "sparrow",
+  "spruce",
+  "summit",
+  "sycamore",
+  "thistle",
+  "tulip",
+  "valley",
+  "violet",
+  "willow",
+  "wren",
+  "yarrow",
+  "zephyr",
 }
 
 local repos_root = os.getenv("HOME") .. "/Developer"
@@ -35,7 +158,7 @@ local function exec(argv, opts)
   local r, err = rex.exec(argv, {
     cwd = opts.cwd,
     timeout = EXEC_TIMEOUT,
-    env = { PATH = login_shell_path }
+    env = { PATH = login_shell_path },
   })
 
   if r == nil then
@@ -49,22 +172,21 @@ local function exec(argv, opts)
   return (r.stdout:gsub("\n+$", ""))
 end
 
-
 local function exec_in_new_window(argv, opts)
   opts = opts or {}
 
-  local w, err = rex.session.new_window {
+  local w, err = rex.session.new_window({
     window_label = opts.label,
     focus = false,
-    layout = rex.layout.block {
+    layout = rex.layout.block({
       flavor = "com.superlogical.terminal.shell",
       options = {
         cwd = opts.cwd,
         command = argv,
         exit = opts.keep_open and { on_completion = false } or nil,
       },
-    },
-  }
+    }),
+  })
 
   if w == nil then
     error(err, 0)
@@ -77,16 +199,17 @@ local function exec_in_new_window(argv, opts)
   return w
 end
 
-local function process_foreground_cwd(ctx)
-  local p, err = rex.block.call("com.superlogical.terminal", "process", {
+local function process_foreground(ctx)
+  local p = rex.block.call("com.superlogical.terminal", "process", {
     block_id = ctx.block_id,
   })
 
-  if p == nil then
-    error(err, 0)
-  end
+  return p and p.foreground
+end
 
-  local cwd = p.foreground and p.foreground.cwd
+local function process_foreground_cwd(ctx)
+  local fg = process_foreground(ctx)
+  local cwd = fg and fg.cwd
 
   if cwd == nil then
     error("can't tell the focused pane's directory", 0)
@@ -136,7 +259,9 @@ local function find_outermost_repos()
     end
   end
 
-  table.sort(outermost, function(a, b) return a:lower() < b:lower() end)
+  table.sort(outermost, function(a, b)
+    return a:lower() < b:lower()
+  end)
 
   return outermost
 end
@@ -155,15 +280,13 @@ local function worktree_items(repo)
     local path = line:match("^worktree (.+)")
 
     if path then
-      table.insert(items,
-        {
-          id = path,
-          title = checkout_label(path),
-          subtitle = path,
-          detail = "detached",
-          icon = "branch"
-        }
-      )
+      table.insert(items, {
+        id = path,
+        title = checkout_label(path),
+        subtitle = path,
+        detail = "detached",
+        icon = "branch",
+      })
     elseif line:match("^branch ") then
       items[#items].detail = line:match("^branch refs/heads/(.+)")
     elseif line:match("^prunable") then
@@ -215,10 +338,10 @@ local function session_create(label, cwd, initial_input)
       label = label,
       initial_windows = {
         {
-          layout = rex.layout.block {
+          layout = rex.layout.block({
             flavor = "com.superlogical.terminal.shell",
             options = { cwd = cwd, initial_input = initial_input },
-          }
+          }),
         },
       },
     })
@@ -249,11 +372,11 @@ local function worktree_open(worktrees)
 
   table.insert(worktrees, { id = ":new", title = "Create Worktree…", icon = "plus" })
 
-  local checkout = rex.ui.pick {
+  local checkout = rex.ui.pick({
     title = checkout_label(repo),
     placeholder = "Filter worktrees",
     items = worktrees,
-  }
+  })
 
   if checkout == nil then
     return
@@ -273,7 +396,11 @@ local function claude_session_items(cwd)
   local files = exec({ "sh", "-c", 'cd "$1" && ls -t -- *.jsonl', "sh", dir })
   local titles = {}
   local entries = exec({
-    "sh", "-c", 'cd "$1" && grep -E "$2" -- *.jsonl || true', "sh", dir,
+    "sh",
+    "-c",
+    'cd "$1" && grep -E "$2" -- *.jsonl || true',
+    "sh",
+    dir,
     '"type":"(custom-title|ai-title|last-prompt)"',
   })
 
@@ -302,10 +429,10 @@ local function claude_session_items(cwd)
   return items
 end
 
-rex.action {
-  name  = "actions",
+rex.action({
+  name = "actions",
   title = "Actions…",
-  run   = function(ctx)
+  run = function(ctx)
     local items, action_by_name = {}, {}
 
     for _, a in ipairs(actions) do
@@ -313,22 +440,22 @@ rex.action {
       action_by_name[a.name] = a
     end
 
-    local name = rex.ui.pick {
+    local name = rex.ui.pick({
       title = "Actions",
       placeholder = "Filter actions",
       items = items,
-    }
+    })
 
     if name then
       return action_by_name[name].run(ctx, {})
     end
   end,
-}
+})
 
-action {
-  name  = "zed_open",
+action({
+  name = "zed_open",
   title = "Open Zed",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local ok, root = pcall(exec, { "git", "rev-parse", "--show-toplevel" }, {
       cwd = cwd,
@@ -336,12 +463,12 @@ action {
 
     exec({ "zed", ok and root or cwd })
   end,
-}
+})
 
-action {
-  name  = "nvim_open",
+action({
+  name = "nvim_open",
   title = "Open Neovim",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local ok, root = pcall(exec, { "git", "rev-parse", "--show-toplevel" }, {
       cwd = cwd,
@@ -353,22 +480,22 @@ action {
       direction = "horizontal",
       side = "after",
       focus = true,
-      layout = rex.layout.block {
+      layout = rex.layout.block({
         flavor = "com.superlogical.terminal.shell",
         options = { cwd = ok and root or cwd, command = { "nvim" } },
-      },
+      }),
     })
 
     if split == nil then
       error(err, 0)
     end
   end,
-}
+})
 
-action {
-  name  = "lazygit_open",
+action({
+  name = "lazygit_open",
   title = "Open Lazygit",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local ok, root = pcall(exec, { "git", "rev-parse", "--show-toplevel" }, {
       cwd = cwd,
@@ -380,76 +507,76 @@ action {
       direction = "horizontal",
       side = "after",
       focus = true,
-      layout = rex.layout.block {
+      layout = rex.layout.block({
         flavor = "com.superlogical.terminal.shell",
         options = { cwd = ok and root or cwd, command = { "lazygit" } },
-      },
+      }),
     })
 
     if split == nil then
       error(err, 0)
     end
   end,
-}
+})
 
-action {
-  name  = "smerge_open",
+action({
+  name = "smerge_open",
   title = "Open Sublime Merge",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
 
     exec({ "smerge", cwd })
   end,
-}
+})
 
-action {
-  name  = "browser_open",
+action({
+  name = "browser_open",
   title = "Open Browser",
-  run   = function(ctx)
+  run = function(ctx)
     local ok, err = rex.call("session.new_split", {
       session_id = ctx.session_id,
       anchor_id = ctx.block_id,
       direction = "horizontal",
       side = "after",
       focus = true,
-      layout = rex.layout.block {
+      layout = rex.layout.block({
         flavor = "com.superlogical.terminal.shell",
         options = { command = { "terminal-browser", "open", "about:blank" } },
-      },
+      }),
     })
 
     if ok == nil then
       error(err, 0)
     end
   end,
-}
+})
 
-action {
-  name  = "claude_open",
+action({
+  name = "claude_open",
   title = "Open Claude",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
 
     exec_in_new_window({ "claude" }, {
       cwd = cwd,
       label = "Claude",
       focus = true,
-      session_id = ctx.session_id
+      session_id = ctx.session_id,
     })
   end,
-}
+})
 
-action {
-  name  = "claude_resume",
+action({
+  name = "claude_resume",
   title = "Resume Claude…",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local items = claude_session_items(cwd)
-    local session = rex.ui.pick {
+    local session = rex.ui.pick({
       title = "Resume Claude",
       placeholder = "Filter sessions",
       items = items,
-    }
+    })
 
     if session == nil then
       return
@@ -457,33 +584,66 @@ action {
 
     for _, item in ipairs(items) do
       if item.id == session then
-        return exec_in_new_window({ "claude", "--resume", session },
-          {
-            cwd = cwd,
-            label = item.title,
-            focus = true,
-            session_id = ctx.session_id
-          })
+        return exec_in_new_window({ "claude", "--resume", session }, {
+          cwd = cwd,
+          label = item.title,
+          focus = true,
+          session_id = ctx.session_id,
+        })
       end
     end
   end,
-}
+})
 
-action {
-  name  = "repo_open",
+action({
+  name = "claude_fork",
+  title = "Fork Claude",
+  run = function(ctx)
+    local fg = process_foreground(ctx)
+
+    if fg == nil or fg.name ~= "claude" then
+      error("the focused pane isn't running claude", 0)
+    end
+
+    local info = rex.json.decode(exec({ "cat", os.getenv("HOME") .. "/.claude/sessions/" .. fg.pid .. ".json" })) or {}
+
+    if info.sessionId == nil then
+      error("can't find the claude session id", 0)
+    end
+
+    local split, err = rex.call("session.new_split", {
+      session_id = ctx.session_id,
+      anchor_id = ctx.block_id,
+      direction = "horizontal",
+      side = "after",
+      focus = true,
+      layout = rex.layout.block({
+        flavor = "com.superlogical.terminal.shell",
+        options = { cwd = fg.cwd, command = { "claude", "--resume", info.sessionId, "--fork-session" } },
+      }),
+    })
+
+    if split == nil then
+      error(err, 0)
+    end
+  end,
+})
+
+action({
+  name = "repo_open",
   title = "Open Repository…",
-  run   = function()
+  run = function()
     local items = {}
 
     for _, repo in ipairs(find_outermost_repos()) do
       table.insert(items, { id = repo, title = repo:sub(#repos_root + 2), icon = "folder" })
     end
 
-    local repo = rex.ui.pick {
+    local repo = rex.ui.pick({
       title = "Open repository",
       placeholder = "Filter repositories",
       items = items,
-    }
+    })
 
     if repo == nil then
       return
@@ -497,16 +657,16 @@ action {
 
     checkout_open(repo, repo)
   end,
-}
+})
 
-action {
-  name  = "repo_create",
+action({
+  name = "repo_create",
   title = "Create Repository…",
-  run   = function()
-    local name = rex.ui.input {
+  run = function()
+    local name = rex.ui.input({
       title = "Create repository",
       placeholder = "Repository name",
-    }
+    })
 
     name = name and name:match("^%s*(.-)%s*$")
 
@@ -521,34 +681,34 @@ action {
 
     checkout_open(repo, repo)
   end,
-}
+})
 
-action {
-  name  = "worktree_create",
+action({
+  name = "worktree_create",
   title = "Create Worktree…",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local worktrees = worktree_items(cwd)
 
     worktree_create(worktrees)
   end,
-}
+})
 
-action {
-  name  = "worktree_open",
+action({
+  name = "worktree_open",
   title = "Open Worktree…",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local worktrees = worktree_items(cwd)
 
     worktree_open(worktrees)
   end,
-}
+})
 
-action {
-  name  = "worktree_remove",
+action({
+  name = "worktree_remove",
   title = "Remove Worktree…",
-  run   = function(ctx)
+  run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local worktrees = worktree_items(cwd)
     local repo = table.remove(worktrees, 1).id
@@ -557,11 +717,11 @@ action {
       error("no worktrees besides the main checkout", 0)
     end
 
-    local path = rex.ui.pick {
+    local path = rex.ui.pick({
       title = "Remove worktree",
       placeholder = "Filter worktrees",
       items = worktrees,
-    }
+    })
 
     if path == nil then
       return
@@ -584,13 +744,13 @@ action {
     end
 
     if #losses > 0 then
-      local answer = rex.ui.pick {
+      local answer = rex.ui.pick({
         title = checkout_label(path) .. " has " .. table.concat(losses, " and "),
         items = {
           { id = "delete", title = "Delete anyway" },
           { id = "cancel", title = "Cancel" },
         },
-      }
+      })
 
       if answer ~= "delete" then
         return
@@ -631,7 +791,7 @@ action {
       rex.call("session.close_window", { session_id = ctx.session_id, window_id = window.window_id })
     end
   end,
-}
+})
 
 rex.exec({ "sh", "-c", 'pkill -f "^caffeinate -di -w $PPID$"; caffeinate -di -w "$PPID" >/dev/null 2>&1 &' })
 
