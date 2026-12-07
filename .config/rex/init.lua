@@ -1,149 +1,10 @@
 local EXEC_TIMEOUT = 20
-local REPOS_PRUNED = { "node_modules", "worktrees", ".*" }
-local REPOS_MAX_DEPTH = 3
-local NAME_ADJECTIVES = {
-  "able",
-  "agile",
-  "amber",
-  "ashen",
-  "azure",
-  "bold",
-  "brave",
-  "breezy",
-  "bright",
-  "brisk",
-  "calm",
-  "clean",
-  "clever",
-  "coral",
-  "cozy",
-  "crisp",
-  "dapper",
-  "deft",
-  "dusky",
-  "eager",
-  "fair",
-  "fleet",
-  "frosty",
-  "gentle",
-  "gilded",
-  "glad",
-  "golden",
-  "grand",
-  "hazy",
-  "humble",
-  "ideal",
-  "ivory",
-  "jolly",
-  "keen",
-  "kind",
-  "lively",
-  "lucky",
-  "lunar",
-  "mellow",
-  "misty",
-  "mossy",
-  "nimble",
-  "noble",
-  "ochre",
-  "opal",
-  "optic",
-  "plucky",
-  "proud",
-  "quiet",
-  "rapid",
-  "rosy",
-  "rustic",
-  "silky",
-  "smart",
-  "snowy",
-  "solar",
-  "sturdy",
-  "sunny",
-  "swift",
-  "teal",
-  "tidy",
-  "vivid",
-  "warm",
-  "wild",
-  "wise",
-  "witty",
-  "zesty",
-}
-local NAME_NOUNS = {
-  "acorn",
-  "alder",
-  "arbor",
-  "aspen",
-  "badger",
-  "bay",
-  "birch",
-  "bison",
-  "brook",
-  "canyon",
-  "cedar",
-  "cliff",
-  "comet",
-  "cove",
-  "crane",
-  "creek",
-  "delta",
-  "drum",
-  "dune",
-  "falcon",
-  "fern",
-  "finch",
-  "fjord",
-  "fox",
-  "glade",
-  "grove",
-  "harbor",
-  "hawk",
-  "heron",
-  "hill",
-  "iris",
-  "lake",
-  "larch",
-  "lark",
-  "lotus",
-  "lynx",
-  "maple",
-  "marsh",
-  "meadow",
-  "mesa",
-  "moss",
-  "oak",
-  "orchid",
-  "oriole",
-  "otter",
-  "owl",
-  "peak",
-  "pebble",
-  "pine",
-  "plover",
-  "pond",
-  "quail",
-  "raven",
-  "reef",
-  "ridge",
-  "river",
-  "robin",
-  "sage",
-  "sparrow",
-  "spruce",
-  "summit",
-  "sycamore",
-  "thistle",
-  "tulip",
-  "valley",
-  "violet",
-  "willow",
-  "wren",
-  "yarrow",
-  "zephyr",
-}
+local QUICK_EXIT_MAX_MS = 4294967295
+local CLAUDE_WORKTREES = "/.claude/worktrees/"
 
 local repos_root = os.getenv("HOME") .. "/Developer"
+local claude_sessions_dir = os.getenv("HOME") .. "/.claude/sessions"
+local claude_projects_dir = os.getenv("HOME") .. "/.claude/projects"
 local login_shell_path = assert(rex.exec({ "/bin/zsh", "-lc", 'printf %s "$PATH"' })).stdout
 local actions = {}
 
@@ -183,7 +44,9 @@ local function exec_in_new_window(argv, opts)
       options = {
         cwd = opts.cwd,
         command = argv,
-        exit = opts.keep_open and { on_completion = false } or nil,
+        exit = opts.keep_open and { on_completion = false } or opts.keep_open_on_failure and {
+          quick_exit_threshold_ms = QUICK_EXIT_MAX_MS,
+        } or nil,
       },
     }),
   })
@@ -219,57 +82,44 @@ local function process_foreground_cwd(ctx)
 end
 
 local function find_outermost_repos()
-  local argv = {
-    "find",
-    repos_root,
-    "-maxdepth",
-    tostring(REPOS_MAX_DEPTH + 1),
-    "(",
-    "-name",
-    ".git",
-    "-print",
-  }
+  local repos = {}
+  local walk = [[
+    walk() (
+      for d in "$1"/*/; do
+        d=${d%/}
 
-  for _, name in ipairs(REPOS_PRUNED) do
-    table.insert(argv, "-o")
-    table.insert(argv, "-name")
-    table.insert(argv, name)
+        if [ ! -d "$d" ] || [ -L "$d" ] || [ "${d##*/}" = node_modules ]; then
+          continue
+        elif [ -e "$d/.git" ]; then
+          echo "$d"
+        else
+          walk "$d"
+        fi
+      done
+    )
+
+    walk "$1"
+  ]]
+
+  for repo in exec({ "sh", "-c", walk, "sh", repos_root }):gmatch("[^\n]+") do
+    table.insert(repos, repo)
   end
 
-  table.insert(argv, ")")
-  table.insert(argv, "-prune")
-
-  local is_repo = {}
-
-  for git in exec(argv):gmatch("[^\n]+") do
-    is_repo[git:sub(1, -6)] = true
-  end
-
-  local outermost = {}
-
-  for repo in pairs(is_repo) do
-    local ancestor = repo:match("^(.+)/[^/]+$")
-
-    while ancestor and not is_repo[ancestor] do
-      ancestor = ancestor:match("^(.+)/[^/]+$")
-    end
-
-    if ancestor == nil then
-      table.insert(outermost, repo)
-    end
-  end
-
-  table.sort(outermost, function(a, b)
+  table.sort(repos, function(a, b)
     return a:lower() < b:lower()
   end)
 
-  return outermost
+  return repos
 end
 
 local function checkout_label(path)
-  local repo, name = path:match("/worktrees/([^/]+)/([^/]+)/[^/]+$")
+  local claude_worktree = path:find(CLAUDE_WORKTREES, 1, true)
 
-  return repo and repo .. "-" .. name or path:match("[^/]+$")
+  if claude_worktree then
+    return path:sub(claude_worktree + #CLAUDE_WORKTREES)
+  end
+
+  return path:match("[^/]+$")
 end
 
 local function worktree_items(repo)
@@ -297,110 +147,49 @@ local function worktree_items(repo)
   return items
 end
 
-local function free_worktree_name(worktrees)
-  local taken = {}
-
-  for _, item in ipairs(worktrees) do
-    taken[item.title] = true
-  end
-
-  local prefix = checkout_label(worktrees[1].id) .. "-"
-  local base = NAME_ADJECTIVES[math.random(#NAME_ADJECTIVES)] .. "-" .. NAME_NOUNS[math.random(#NAME_NOUNS)]
-  local name, n = base, 1
-
-  while taken[prefix .. name] do
-    n = n + 1
-    name = base .. "-" .. n
-  end
-
-  return name
-end
-
-local function session_find(label)
-  local list, err = rex.call("session.list", {})
-
-  if list == nil then
-    error(err, 0)
-  end
-
-  for _, s in ipairs(list.sessions or {}) do
-    if s.label == label then
-      return s
-    end
-  end
-end
-
-local function session_create(label, cwd, initial_input)
-  local session, err = session_find(label)
+local function session_create(label, options)
+  local session, err = rex.call("session.create", {
+    label = label,
+    initial_windows = {
+      {
+        layout = rex.layout.block({
+          flavor = "com.superlogical.terminal.shell",
+          options = options,
+        }),
+      },
+    },
+  })
 
   if session == nil then
-    session, err = rex.call("session.create", {
-      label = label,
-      initial_windows = {
-        {
-          layout = rex.layout.block({
-            flavor = "com.superlogical.terminal.shell",
-            options = { cwd = cwd, initial_input = initial_input },
-          }),
-        },
-      },
-    })
-
-    if session == nil then
-      error(err, 0)
-    end
+    error(err, 0)
   end
 
   rex.client.queue("session.select", { session_id = session.session_id })
 end
 
-local function worktree_create(worktrees)
-  local repo = worktrees[1].id
-  local name = free_worktree_name(worktrees)
-
-  session_create(checkout_label(repo) .. "-" .. name, repo, 'cd "$(git worktree-create ' .. name .. ')" && claude\n')
-end
-
-local function checkout_open(repo, checkout)
-  local is_worktree = checkout ~= repo
-
-  session_create(checkout_label(checkout), checkout, is_worktree and "claude --continue\n" or "claude\n")
-end
-
-local function worktree_open(worktrees)
-  local repo = worktrees[1].id
-
-  table.insert(worktrees, { id = ":new", title = "Create Worktree…", icon = "plus" })
-
-  local checkout = rex.ui.pick({
-    title = checkout_label(repo),
-    placeholder = "Filter worktrees",
-    items = worktrees,
-  })
-
-  if checkout == nil then
-    return
+local function claude_session_items(main, checkouts)
+  local function project(path)
+    return (path:gsub("[^%w]", "-"))
   end
 
-  if checkout == ":new" then
-    table.remove(worktrees)
-
-    return worktree_create(worktrees)
-  end
-
-  checkout_open(repo, checkout)
-end
-
-local function claude_session_items(cwd)
-  local dir = os.getenv("HOME") .. "/.claude/projects/" .. (cwd:gsub("[^%w]", "-"))
-  local files = exec({ "sh", "-c", 'cd "$1" && ls -t -- *.jsonl', "sh", dir })
   local titles = {}
+  local globs = table.concat({
+    project(main) .. "/*.jsonl",
+    project(main .. CLAUDE_WORKTREES) .. "*/*.jsonl",
+  }, " ")
+  local files = exec({
+    "sh",
+    "-c",
+    'cd "$1" && ls -t -- ' .. globs .. " 2>/dev/null || true",
+    "sh",
+    claude_projects_dir,
+  })
   local entries = exec({
     "sh",
     "-c",
-    'cd "$1" && grep -E "$2" -- *.jsonl || true',
+    'cd "$1" && rg -H --no-heading -e "$2" -- ' .. globs .. " 2>/dev/null || true",
     "sh",
-    dir,
+    claude_projects_dir,
     '"type":"(custom-title|ai-title|last-prompt)"',
   })
 
@@ -415,6 +204,12 @@ local function claude_session_items(cwd)
     titles[file] = t
   end
 
+  local live = {}
+
+  for _, checkout in ipairs(checkouts) do
+    live[project(checkout)] = checkout
+  end
+
   local items = {}
 
   for file in files:gmatch("([^\n]+)%.jsonl") do
@@ -422,11 +217,82 @@ local function claude_session_items(cwd)
     local title = t.custom or t.ai or t.prompt
 
     if title then
-      table.insert(items, { id = file, title = title, detail = file:sub(1, 8) })
+      local id = file:match("[^/]+$")
+
+      table.insert(items, {
+        id = id,
+        title = title,
+        detail = id:sub(1, 8),
+        checkout = live[file:match("^[^/]+")],
+      })
     end
   end
 
   return items
+end
+
+local function repo_session_open(ctx, repo)
+  local checkouts = {}
+
+  for _, worktree in ipairs(worktree_items(repo)) do
+    table.insert(checkouts, worktree.id)
+  end
+
+  local sessions = claude_session_items(repo, checkouts)
+  local items = {
+    { id = ":new", title = "New Session", icon = "plus" },
+    { id = ":main", title = "New Session in Main Checkout", icon = "plus" },
+  }
+
+  for _, item in ipairs(sessions) do
+    table.insert(items, item)
+  end
+
+  local session = rex.ui.pick({
+    title = checkout_label(repo),
+    placeholder = "Filter sessions",
+    items = items,
+  })
+
+  if session == nil then
+    return
+  end
+
+  local cwd, command = repo, { "claude", "--worktree" }
+
+  if session == ":main" then
+    command = { "claude" }
+  end
+
+  for _, item in ipairs(sessions) do
+    if item.id == session and item.checkout then
+      cwd, command = item.checkout, { "claude", "--resume", session }
+    elseif item.id == session then
+      command = { "claude", "--worktree", "--resume", session }
+    end
+  end
+
+  local place = rex.ui.pick({
+    title = "Open in",
+    items = {
+      { id = "new", title = "New Session" },
+      { id = "current", title = "Current Session" },
+    },
+  })
+
+  if place == "new" then
+    session_create(checkout_label(repo), {
+      cwd = cwd,
+      command = command,
+    })
+  elseif place == "current" then
+    exec_in_new_window(command, {
+      cwd = cwd,
+      label = checkout_label(repo),
+      focus = true,
+      session_id = ctx.session_id,
+    })
+  end
 end
 
 rex.action({
@@ -466,8 +332,8 @@ action({
 })
 
 action({
-  name = "nvim_open",
-  title = "Open Neovim",
+  name = "editor_open",
+  title = "Open Editor",
   run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local ok, root = pcall(exec, { "git", "rev-parse", "--show-toplevel" }, {
@@ -493,8 +359,8 @@ action({
 })
 
 action({
-  name = "lazygit_open",
-  title = "Open Lazygit",
+  name = "changes_open",
+  title = "Open Changes",
   run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
     local ok, root = pcall(exec, { "git", "rev-parse", "--show-toplevel" }, {
@@ -557,41 +423,7 @@ action({
   run = function(ctx)
     local cwd = process_foreground_cwd(ctx)
 
-    exec_in_new_window({ "claude" }, {
-      cwd = cwd,
-      label = "Claude",
-      focus = true,
-      session_id = ctx.session_id,
-    })
-  end,
-})
-
-action({
-  name = "claude_resume",
-  title = "Resume Claude…",
-  run = function(ctx)
-    local cwd = process_foreground_cwd(ctx)
-    local items = claude_session_items(cwd)
-    local session = rex.ui.pick({
-      title = "Resume Claude",
-      placeholder = "Filter sessions",
-      items = items,
-    })
-
-    if session == nil then
-      return
-    end
-
-    for _, item in ipairs(items) do
-      if item.id == session then
-        return exec_in_new_window({ "claude", "--resume", session }, {
-          cwd = cwd,
-          label = item.title,
-          focus = true,
-          session_id = ctx.session_id,
-        })
-      end
-    end
+    exec_in_new_window({ "claude" }, { cwd = cwd, label = "Claude", focus = true, session_id = ctx.session_id })
   end,
 })
 
@@ -605,7 +437,7 @@ action({
       error("the focused pane isn't running claude", 0)
     end
 
-    local info = rex.json.decode(exec({ "cat", os.getenv("HOME") .. "/.claude/sessions/" .. fg.pid .. ".json" })) or {}
+    local info = rex.json.decode(exec({ "cat", claude_sessions_dir .. "/" .. fg.pid .. ".json" })) or {}
 
     if info.sessionId == nil then
       error("can't find the claude session id", 0)
@@ -632,7 +464,7 @@ action({
 action({
   name = "repo_open",
   title = "Open Repository…",
-  run = function()
+  run = function(ctx)
     local items = {}
 
     for _, repo in ipairs(find_outermost_repos()) do
@@ -645,17 +477,17 @@ action({
       items = items,
     })
 
-    if repo == nil then
-      return
+    if repo then
+      repo_session_open(ctx, repo)
     end
+  end,
+})
 
-    local worktrees = worktree_items(repo)
-
-    if #worktrees > 1 then
-      return worktree_open(worktrees)
-    end
-
-    checkout_open(repo, repo)
+action({
+  name = "dotfiles_open",
+  title = "Open Dotfiles",
+  run = function(ctx)
+    repo_session_open(ctx, os.getenv("HOME") .. "/.dotfiles")
   end,
 })
 
@@ -679,29 +511,7 @@ action({
     exec({ "mkdir", repo })
     exec({ "git", "init", "--quiet" }, { cwd = repo })
 
-    checkout_open(repo, repo)
-  end,
-})
-
-action({
-  name = "worktree_create",
-  title = "Create Worktree…",
-  run = function(ctx)
-    local cwd = process_foreground_cwd(ctx)
-    local worktrees = worktree_items(cwd)
-
-    worktree_create(worktrees)
-  end,
-})
-
-action({
-  name = "worktree_open",
-  title = "Open Worktree…",
-  run = function(ctx)
-    local cwd = process_foreground_cwd(ctx)
-    local worktrees = worktree_items(cwd)
-
-    worktree_open(worktrees)
+    session_create(name, { cwd = repo, command = { "claude" } })
   end,
 })
 
@@ -727,7 +537,7 @@ action({
       return
     end
 
-    local argv = { "git", "worktree-remove", path }
+    local force = ""
     local branch = exec({ "git", "branch", "--show-current" }, { cwd = path })
     local losses = {}
 
@@ -756,39 +566,43 @@ action({
         return
       end
 
-      argv = { "git", "worktree-remove", "--force", path }
+      force = "--force "
+    end
+
+    local view, err = rex.call("session.view", { session_id = ctx.session_id })
+
+    if view == nil then
+      error(err, 0)
     end
 
     local windows_to_close = {}
-    local worktree_session = session_find(checkout_label(path))
-    local in_worktree_session = worktree_session ~= nil and worktree_session.session_id == ctx.session_id
 
-    if in_worktree_session then
-      local view, err = rex.call("session.view", { session_id = ctx.session_id })
+    for _, window in ipairs(view.windows or {}) do
+      for _, layer in ipairs(window.layers or {}) do
+        for _, block in ipairs(layer.blocks or {}) do
+          local p =
+            rex.call("block.method", { session_id = ctx.session_id, block_id = block.block_id, method = "process" })
+          local block_cwd = p and p.foreground and p.foreground.cwd
 
-      if view == nil then
-        error(err, 0)
-      end
-
-      windows_to_close = view.windows
-    elseif worktree_session then
-      local ok, err = rex.call("session.destroy", { session_id = worktree_session.session_id })
-
-      if ok == nil then
-        error(err, 0)
+          if block_cwd and (block_cwd == path or block_cwd:sub(1, #path + 1) == path .. "/") then
+            windows_to_close[window.window_id] = true
+          end
+        end
       end
     end
 
-    local cleanup = in_worktree_session and 'rex kill "' .. ctx.session_id .. '"' or 'rex block close "$REX_BLOCK"'
+    local remove = 'git worktree unlock "$1" 2>/dev/null; git worktree remove '
+      .. force
+      .. '"$1" && { [ -z "$2" ] || git branch -D "$2"; } && rex block close "$REX_BLOCK"'
 
-    exec_in_new_window({ "sh", "-c", '"$@" && ' .. cleanup, "sh", unpack(argv) }, {
+    exec_in_new_window({ "sh", "-c", remove, "sh", path, branch }, {
       cwd = repo,
       label = "Remove " .. checkout_label(path),
       keep_open = true,
     })
 
-    for _, window in ipairs(windows_to_close) do
-      rex.call("session.close_window", { session_id = ctx.session_id, window_id = window.window_id })
+    for window_id in pairs(windows_to_close) do
+      rex.call("session.close_window", { session_id = ctx.session_id, window_id = window_id })
     end
   end,
 })
