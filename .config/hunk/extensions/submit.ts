@@ -42,7 +42,8 @@ export default function submit(hunk: HunkExtensionAPI) {
         return note.source === 'user' && path !== undefined ? [{ id: note.id, text: formatNote(note, path) }] : [];
       })
       .filter((note) => sent.get(note.id) !== note.text);
-    const message = notes.length ? ['Hunk notes:', ...notes.map((note) => note.text)].join('\n') : 'Hunk notes: none';
+    const head = `Hunk notes (sent ${new Date().toISOString()}):`;
+    const message = notes.length ? [head, ...notes.map((note) => note.text)].join('\n') : `${head} none`;
 
     execFileSync('rex', ['send', '-b', block, message]);
     execFileSync('rex', ['send-key', '-b', block, 'enter']);

@@ -16,6 +16,7 @@ require("nvim-treesitter").install({
   "toml",
   "tsx",
   "typescript",
+  "vue",
   "yaml",
 })
 

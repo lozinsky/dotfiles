@@ -13,13 +13,15 @@ vim.o.smartcase = true
 vim.o.undofile = true
 vim.o.swapfile = false
 vim.o.clipboard = "unnamedplus"
-vim.o.termguicolors = false
+vim.o.termguicolors = true
 vim.o.scrolloff = 10
 vim.o.cursorline = true
 
-vim.api.nvim_create_autocmd("TextYankPost", {
+vim.cmd.colorscheme("gatito")
+
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 

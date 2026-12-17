@@ -16,6 +16,14 @@
       "rev": "3a807e2df9b8cf65997d49d41842d6229b484eed",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
+    "mini.bufremove": {
+      "rev": "8e9a7b793646c3a4dd7a9b6f70d5195a98d6e8ef",
+      "src": "https://github.com/nvim-mini/mini.bufremove"
+    },
+    "mini.tabline": {
+      "rev": "49575f2d8059361d4560ed8c2a3d25379caa611f",
+      "src": "https://github.com/nvim-mini/mini.tabline"
+    },
     "nvim-tree.lua": {
       "rev": "63b7330372413763319678e97cd8fba525d64994",
       "src": "https://github.com/nvim-tree/nvim-tree.lua"

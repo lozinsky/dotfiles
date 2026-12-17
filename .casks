@@ -4,11 +4,6 @@ should_brew_install_cask() {
   ! brew list --cask | grep "$1" >/dev/null
 }
 
-if should_brew_install_cask google-chrome
-then
-  brew install --no-ask --cask google-chrome
-fi
-
 if should_brew_install_cask zed
 then
   brew install --no-ask --cask zed
@@ -91,6 +86,10 @@ then
   mkdir -p "$HOME/.config/terminal-browser"
 
   ln -sf "$DOTFILES/.config/terminal-browser/settings.json" "$HOME/.config/terminal-browser/settings.json"
+
+  mkdir -p "$HOME/.claude/skills"
+
+  ln -sfn "$(dirname "$(dirname "$(readlink -f "$(brew --prefix)/bin/terminal-browser")")")/skills/default/terminal-browser" "$HOME/.claude/skills/terminal-browser"
 fi
 
 if should_brew_install_cask claude-code@latest
@@ -111,22 +110,27 @@ then
   claude mcp add --scope user --transport http superlogical https://www.superlogical.com/rex/community-mcp
 fi
 
-mkdir -p "$HOME/.config/rex"
+if should_brew_install_cask rex-app
+then
+  brew install --no-ask --cask rex-app
 
-ln -sf "$DOTFILES/.config/rex/init.lua" "$HOME/.config/rex/init.lua"
+  mkdir -p "$HOME/.config/rex"
 
-defaults write com.superlogical.rex Workspace.appearance -string "dark"
-defaults write com.superlogical.rex Workspace.interfaceStyle -string "useTheme"
-defaults write com.superlogical.rex Workspace.darkThemeID -string "custom-D4458190-7136-4561-9776-209CB8BAB5BA"
-defaults write com.superlogical.rex Workspace.terminalFontName -string "Maple Mono"
-defaults write com.superlogical.rex Workspace.terminalFontPointSize -int 14
-defaults write com.superlogical.rex Workspace.terminalUsesDisplayP3 -bool true
-defaults write com.superlogical.rex Workspace.cursorShadersEnabled -bool true
-defaults write com.superlogical.rex Workspace.appIcon -string "dark"
-defaults write com.superlogical.rex Workspace.appIconVisibility -string "dockOnly"
-defaults write com.superlogical.rex Workspace.showsActivePaneBorder -bool true
-defaults write com.superlogical.rex Workspace.activePaneBorderColor -string "magenta"
-defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
-defaults write com.superlogical.rex Workspace.terminalSmoothScrolling -bool true
-defaults write com.superlogical.rex Workspace.terminalOptionKeyBehavior -string "leftActsAsAlt"
-defaults write com.superlogical.rex Workspace.customThemes -data "$(xxd -p "$DOTFILES/.config/rex/themes.json" | tr -d '\n')"
+  ln -sf "$DOTFILES/.config/rex/init.lua" "$HOME/.config/rex/init.lua"
+
+  defaults write com.superlogical.rex Workspace.appearance -string "dark"
+  defaults write com.superlogical.rex Workspace.interfaceStyle -string "useTheme"
+  defaults write com.superlogical.rex Workspace.darkThemeID -string "custom-D4458190-7136-4561-9776-209CB8BAB5BA"
+  defaults write com.superlogical.rex Workspace.terminalFontName -string "Maple Mono"
+  defaults write com.superlogical.rex Workspace.terminalFontPointSize -int 15
+  defaults write com.superlogical.rex Workspace.terminalUsesDisplayP3 -bool true
+  defaults write com.superlogical.rex Workspace.cursorShadersEnabled -bool true
+  defaults write com.superlogical.rex Workspace.appIcon -string "spook"
+  defaults write com.superlogical.rex Workspace.appIconVisibility -string "dockOnly"
+  defaults write com.superlogical.rex Workspace.showsActivePaneBorder -bool true
+  defaults write com.superlogical.rex Workspace.activePaneBorderColor -string "magenta"
+  defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
+  defaults write com.superlogical.rex Workspace.terminalSmoothScrolling -bool true
+  defaults write com.superlogical.rex Workspace.terminalOptionKeyBehavior -string "leftActsAsAlt"
+  defaults write com.superlogical.rex Workspace.customThemes -data "$(xxd -p "$DOTFILES/.config/rex/themes.json" | tr -d '\n')"
+fi
