@@ -10,10 +10,8 @@ require("conform").setup({
     jsonc = { "oxfmt" },
     lua = { "stylua" },
     markdown = { "oxfmt" },
-    scss = { "oxfmt" },
     typescript = { "oxfmt" },
     typescriptreact = { "oxfmt" },
-    vue = { "oxfmt" },
     yaml = { "oxfmt" },
   },
 })

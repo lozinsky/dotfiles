@@ -1,3 +1,4 @@
+-- Move the current line (or selection) up/down and re-indent it
 vim.keymap.set("n", "<A-j>", "<cmd>m .+1<cr>==")
 vim.keymap.set("n", "<A-k>", "<cmd>m .-2<cr>==")
 vim.keymap.set("v", "<A-j>", ":m '>+1<cr>gv=gv")
@@ -15,7 +16,10 @@ vim.keymap.set("x", "<C-n>", [[y/\V<C-r>=escape(@", '/\')<cr><cr>Ncgn]])
 vim.keymap.set("n", "<A-s>", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]])
 vim.keymap.set("x", "<A-s>", [[y:%s/<C-r>"/<C-r>"/gI<Left><Left><Left>]])
 
+-- Join lines without moving the cursor
 vim.keymap.set("n", "J", "mzJ`z")
+
+-- Keep the cursor centered when scrolling half a page
 vim.keymap.set("n", "<C-d>", "<C-d>zz")
 vim.keymap.set("n", "<C-u>", "<C-u>zz")
 
