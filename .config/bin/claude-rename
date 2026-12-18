@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+[ $# -eq 1 ] || { echo "usage: claude-rename <name>" >&2; exit 2; }
+[ -n "${CLAUDE_CODE_MESSAGING_SOCKET:-}" ] || { echo "claude-rename: not inside a Claude session" >&2; exit 1; }
+
+{
+  jq -cn --arg t "$CLAUDE_CODE_MESSAGING_TOKEN" '{type: "auth", token: $t}'
+  jq -cn --arg n "$1" --arg s "$CLAUDE_CODE_SESSION_ID" '{type: "control", action: "rename", name: $n, session_id: $s}'
+} | nc -U -w 2 "$CLAUDE_CODE_MESSAGING_SOCKET" >/dev/null
+
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  name=$(jq -r '.name // empty' ~/.claude/sessions/"$CLAUDE_PID".json)
+  [ "$name" = "$1" ] && exit 0
+  sleep 0.2
+done
+
+for file in ~/.claude/sessions/*.json; do
+  pid=$(jq -r --arg n "$1" 'select(.name == $n) | .pid' "$file")
+
+  if [ -n "$pid" ] && [ "$pid" != "$CLAUDE_PID" ] && kill -0 "$pid" 2>/dev/null; then
+    echo "claude-rename: \"$1\" is the name of another live session (pid $pid), so this one is named \"$name\": close that session and run again" >&2
+    exit 1
+  fi
+done
+
+echo "claude-rename: the session is still named \"$name\"" >&2
+
+exit 1
