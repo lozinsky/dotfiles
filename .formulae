@@ -96,6 +96,11 @@ then
   brew install --no-ask tree-sitter-cli
 fi
 
+if should_brew_install lua-language-server
+then
+  brew install --no-ask lua-language-server
+fi
+
 if should_brew_install stylua
 then
   brew install --no-ask stylua

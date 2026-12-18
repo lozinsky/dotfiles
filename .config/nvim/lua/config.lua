@@ -25,7 +25,6 @@ vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
   end,
 })
 
--- Reload files changed outside (another Nvim, Claude) when coming back
 vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
   command = "checktime",
 })

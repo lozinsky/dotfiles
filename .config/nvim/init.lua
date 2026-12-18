@@ -1,5 +1,6 @@
 require("config")
 require("keymap")
+require("lsp")
 
 require("plugins.nvim-treesitter")
 require("plugins.fff")

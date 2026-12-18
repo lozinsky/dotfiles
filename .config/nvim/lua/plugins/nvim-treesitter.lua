@@ -12,11 +12,9 @@ require("nvim-treesitter").install({
   "markdown",
   "python",
   "rust",
-  "scss",
   "toml",
   "tsx",
   "typescript",
-  "vue",
   "yaml",
 })
 
