@@ -1,0 +1,13 @@
+prefix_rule(pattern = [["sudo", "chown", "dd"]], decision = "forbidden")
+prefix_rule(pattern = ["chmod", "777"], decision = "forbidden")
+
+prefix_rule(pattern = ["git", "reset", "--hard"], decision = "prompt")
+prefix_rule(pattern = ["git", "checkout", "--"], decision = "prompt")
+prefix_rule(pattern = ["git", "restore"], decision = "prompt")
+prefix_rule(pattern = ["git", "clean"], decision = "prompt")
+prefix_rule(pattern = ["git", "stash", "drop"], decision = "prompt")
+
+prefix_rule(pattern = ["brew", ["install", "uninstall", "remove"]], decision = "prompt")
+prefix_rule(pattern = [["npm", "pnpm"], ["install", "i", "add", "uninstall", "remove"]], decision = "prompt")
+prefix_rule(pattern = [["pip", "pip3", "cargo", "mise", "rustup"], ["install", "uninstall"]], decision = "prompt")
+prefix_rule(pattern = ["docker", ["pull", "run"]], decision = "prompt")

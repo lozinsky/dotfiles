@@ -86,10 +86,6 @@ then
   mkdir -p "$HOME/.config/terminal-browser"
 
   ln -sf "$DOTFILES/.config/terminal-browser/settings.json" "$HOME/.config/terminal-browser/settings.json"
-
-  mkdir -p "$HOME/.claude/skills"
-
-  ln -sfn "$(dirname "$(dirname "$(readlink -f "$(brew --prefix)/bin/terminal-browser")")")/skills/default/terminal-browser" "$HOME/.claude/skills/terminal-browser"
 fi
 
 if should_brew_install_cask claude-code@latest
@@ -98,8 +94,12 @@ then
 
   mkdir -p "$HOME/.claude"
 
-  ln -sf "$DOTFILES/.config/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+  ln -sf "$DOTFILES/.config/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
   ln -sf "$DOTFILES/.config/claude/settings.json" "$HOME/.claude/settings.json"
+
+  mkdir -p "$HOME/.claude/skills"
+
+  ln -sfn "$(dirname "$(dirname "$(readlink -f "$(brew --prefix)/bin/terminal-browser")")")/skills/default/terminal-browser" "$HOME/.claude/skills/terminal-browser"
 
   claude plugin install ponytail@ponytail
 
@@ -108,6 +108,33 @@ then
   claude mcp add --scope user github -- mcp-keychain mcp.github.personal-access-token -- mcp-remote https://api.githubcopilot.com/mcp/readonly --header "Authorization: Bearer {1}"
   claude mcp add --scope user --transport http mdn https://mcp.mdn.mozilla.net
   claude mcp add --scope user --transport http superlogical https://www.superlogical.com/rex/community-mcp
+fi
+
+if should_brew_install_cask codex
+then
+  brew install --no-ask --cask codex
+
+  mkdir -p "$HOME/.codex"
+
+  ln -sf "$DOTFILES/.config/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
+  ln -sf "$DOTFILES/.config/codex/hooks.json" "$HOME/.codex/hooks.json"
+
+  mkdir -p "$HOME/.codex/rules"
+
+  ln -sf "$DOTFILES/.config/codex/rules/default.rules" "$HOME/.codex/rules/default.rules"
+
+  mkdir -p "$HOME/.codex/skills"
+
+  ln -sfn "$(dirname "$(dirname "$(readlink -f "$(brew --prefix)/bin/terminal-browser")")")/skills/codex/terminal-browser" "$HOME/.codex/skills/terminal-browser"
+
+  codex plugin marketplace add DietrichGebert/ponytail
+  codex plugin add ponytail@ponytail
+
+  codex mcp add safari-devtools -- /usr/bin/safaridriver --mcp
+  codex mcp add context7 -- mcp-keychain mcp.context7.api-key -- mcp-remote https://mcp.context7.com/mcp --header "CONTEXT7_API_KEY: {1}"
+  codex mcp add github -- mcp-keychain mcp.github.personal-access-token -- mcp-remote https://api.githubcopilot.com/mcp/readonly --header "Authorization: Bearer {1}"
+  codex mcp add mdn --url https://mcp.mdn.mozilla.net
+  codex mcp add superlogical --url https://www.superlogical.com/rex/community-mcp
 fi
 
 if should_brew_install_cask rex-app
@@ -133,4 +160,6 @@ then
   defaults write com.superlogical.rex Workspace.terminalSmoothScrolling -bool true
   defaults write com.superlogical.rex Workspace.terminalOptionKeyBehavior -string "leftActsAsAlt"
   defaults write com.superlogical.rex Workspace.customThemes -data "$(xxd -p "$DOTFILES/.config/rex/themes.json" | tr -d '\n')"
+
+  rex skill setup
 fi
