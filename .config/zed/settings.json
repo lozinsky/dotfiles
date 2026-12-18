@@ -6,10 +6,10 @@
   },
   "cli_default_open_behavior": "existing_window",
   "outline_panel": {
-    "dock": "right",
+    "dock": "right"
   },
   "file_finder": {
-    "file_icons": false,
+    "file_icons": false
   },
   "diff_view_style": "unified",
   "use_system_window_tabs": true,
@@ -22,58 +22,58 @@
     "tsgo": true,
     "emmet": true,
     "codebook": true,
-    "gatito-theme": true,
+    "gatito-theme": true
   },
   "edit_predictions": {
-    "provider": "none",
+    "provider": "none"
   },
   "collaboration_panel": {
     "dock": "right",
-    "button": false,
+    "button": false
   },
   "current_line_highlight": "none",
   "diagnostics": {
-    "button": false,
+    "button": false
   },
   "debugger": {
-    "button": false,
+    "button": false
   },
   "buffer_font_family": "Maple Mono",
   "buffer_font_size": 14,
   "git": {
     "inline_blame": {
-      "enabled": false,
+      "enabled": false
     },
     "auto_fetch": {
       "enabled": true,
-      "interval_secs": 300,
-    },
+      "interval_secs": 300
+    }
   },
   "git_panel": {
     "group_by": "staging",
-    "dock": "right",
+    "dock": "right"
   },
   "gutter": {
     "breakpoints": false,
     "bookmarks": false,
-    "runnables": false,
+    "runnables": false
   },
   "indent_guides": {
-    "enabled": false,
+    "enabled": false
   },
   "lsp": {
     "vscode-css-language-server": {
       "settings": {
         "css": {
           "lint": {
-            "unknownAtRules": "ignore",
-          },
-        },
-      },
-    },
+            "unknownAtRules": "ignore"
+          }
+        }
+      }
+    }
   },
   "minimap": {
-    "show": "never",
+    "show": "never"
   },
   "project_panel": {
     "dock": "right",
@@ -83,155 +83,155 @@
     "folder_indicator": "chevron",
     "hide_root": true,
     "indent_guides": {
-      "show": "never",
+      "show": "never"
     },
     "indent_size": 8,
     "show_diagnostics": "off",
-    "sticky_scroll": false,
+    "sticky_scroll": false
   },
   "search": {
-    "button": false,
+    "button": false
   },
   "soft_wrap": "editor_width",
   "tab_bar": {
     "show_nav_history_buttons": false,
-    "show_tab_bar_buttons": false,
+    "show_tab_bar_buttons": false
   },
   "tab_size": 2,
   "telemetry": {
     "diagnostics": false,
-    "metrics": false,
+    "metrics": false
   },
   "theme": "Gatito Dark",
   "title_bar": {
-    "show_user_menu": false,
+    "show_user_menu": false
   },
   "toolbar": {
     "breadcrumbs": false,
     "quick_actions": false,
-    "selections_menu": false,
+    "selections_menu": false
   },
   "ui_font_family": "Google Sans Flex",
   "languages": {
     "CSS": {
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "HTML": {
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "JavaScript": {
       "language_servers": ["typescript-ls", "!vtsls", "!typescript-language-server", "..."],
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "JSON": {
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "JSONC": {
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "Markdown": {
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "TypeScript": {
       "language_servers": ["typescript-ls", "!vtsls", "!typescript-language-server", "..."],
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "TSX": {
       "language_servers": ["typescript-ls", "!vtsls", "!typescript-language-server", "..."],
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
+            "name": "oxfmt"
+          }
+        }
+      ]
     },
     "YAML": {
       "format_on_save": "on",
       "prettier": {
-        "allowed": false,
+        "allowed": false
       },
       "formatter": [
         {
           "language_server": {
-            "name": "oxfmt",
-          },
-        },
-      ],
-    },
-  },
+            "name": "oxfmt"
+          }
+        }
+      ]
+    }
+  }
 }

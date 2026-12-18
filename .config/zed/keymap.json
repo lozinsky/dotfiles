@@ -1,32 +1,32 @@
 [
   {
     "bindings": {
-      "cmd-shift-w": null,
-    },
+      "cmd-shift-w": null
+    }
   },
   {
     "bindings": {
       "cmd-shift-w": "project_panel::CollapseAllEntries",
-      "cmd-alt-p": "text_finder::Toggle",
-    },
+      "cmd-alt-p": "text_finder::Toggle"
+    }
   },
   {
     "context": "Editor",
     "bindings": {
       "alt-space": "editor::ShowCompletions",
-      "cmd-shift-c": "editor::CopyFileName",
-    },
+      "cmd-shift-c": "editor::CopyFileName"
+    }
   },
   {
     "context": "Pane",
     "bindings": {
-      "cmd-shift-f": "workspace::NewSearch",
-    },
+      "cmd-shift-f": "workspace::NewSearch"
+    }
   },
   {
     "context": "Workspace",
     "bindings": {
-      "cmd-shift-f": "workspace::NewSearch",
-    },
-  },
+      "cmd-shift-f": "workspace::NewSearch"
+    }
+  }
 ]
