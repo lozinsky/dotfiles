@@ -27,4 +27,4 @@
 	trustExitCode = true
 
 [pull]
-	ff = only
+	rebase = true
