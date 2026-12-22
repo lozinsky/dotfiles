@@ -4,20 +4,16 @@ local LOGIN_SHELL_PATH = assert(rex.exec({ "/bin/zsh", "-lc", 'printf %s "$PATH"
 function M.exec(argv, opts)
   opts = opts or {}
 
-  local r, err = rex.exec(argv, {
+  local result = assert(rex.exec(argv, {
     cwd = opts.cwd,
     env = { PATH = LOGIN_SHELL_PATH },
-  })
+  }))
 
-  if r == nil then
-    error(err, 0)
+  if not result.ok then
+    error(result.stderr, 0)
   end
 
-  if not r.ok then
-    error(r.stderr, 0)
-  end
-
-  return (r.stdout:gsub("\n+$", ""))
+  return (result.stdout:gsub("\n+$", ""))
 end
 
 return M
