@@ -170,12 +170,10 @@ local groups = {
   ["@variable.parameter.bash"] = { link = "String" },
   ["@variable.builtin.bash"] = { fg = color.fg },
 
-  MiniTablineVisible = { fg = color.fg, bg = color.bg_dark },
-  MiniTablineModifiedCurrent = { fg = color.yellow, bg = color.bg },
-  MiniTablineModifiedVisible = { fg = color.yellow, bg = color.bg_dark },
-  MiniTablineModifiedHidden = { fg = color.yellow, bg = color.bg_dark },
-  MiniTablineFill = { link = "TabLineFill" },
-  MiniTablineTabpagesection = { fg = color.bg, bg = color.blue, bold = true },
+  BufferLineModifiedSelected = { fg = color.yellow, bg = color.bg },
+  BufferLineModifiedVisible = { fg = color.yellow, bg = color.bg_dark },
+  BufferLineModified = { fg = color.yellow, bg = color.bg_dark },
+  BufferLineFill = { link = "TabLineFill" },
 
   NvimTreeNormal = { fg = color.fg, bg = color.bg_dark },
   NvimTreeWinSeparator = { fg = color.border, bg = color.bg },

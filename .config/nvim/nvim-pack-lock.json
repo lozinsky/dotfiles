@@ -1,5 +1,9 @@
 {
   "plugins": {
+    "bufferline.nvim": {
+      "rev": "655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3",
+      "src": "https://github.com/akinsho/bufferline.nvim"
+    },
     "claudecode.nvim": {
       "rev": "b9a7edf6056c0e8995c75634f588413b3b83ac01",
       "src": "https://github.com/coder/claudecode.nvim"
@@ -19,10 +23,6 @@
     "mini.bufremove": {
       "rev": "8e9a7b793646c3a4dd7a9b6f70d5195a98d6e8ef",
       "src": "https://github.com/nvim-mini/mini.bufremove"
-    },
-    "mini.tabline": {
-      "rev": "49575f2d8059361d4560ed8c2a3d25379caa611f",
-      "src": "https://github.com/nvim-mini/mini.tabline"
     },
     "nvim-tree.lua": {
       "rev": "63b7330372413763319678e97cd8fba525d64994",
