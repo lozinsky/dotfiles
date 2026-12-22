@@ -5,18 +5,60 @@ local shell = require("lua.shell")
 local HOME_PATH = os.getenv("HOME")
 local CLAUDE_PATH = HOME_PATH .. "/.claude"
 
-local function open(cwd, session_id)
+local function open(cwd)
   agent.open({
     cwd = cwd,
     worktree_current = function(main)
-      local argv = session_id and { "claude", "-r", session_id } or { "claude" }
-
-      project.open({ cwd = cwd, argv = argv, root = main })
+      project.open({
+        cwd = cwd,
+        argv = { "claude" },
+        root = main,
+      })
     end,
     worktree_new = function()
-      local argv = session_id and { "claude", "-r", session_id, "-w" } or { "claude", "-w" }
+      project.open({
+        cwd = cwd,
+        argv = { "claude", "-w" },
+      })
+    end,
+  })
+end
 
-      project.open({ cwd = cwd, argv = argv })
+local function resume(cwd, session_id)
+  agent.open({
+    cwd = cwd,
+    worktree_current = function(main)
+      project.open({
+        cwd = cwd,
+        argv = { "claude", "-r", session_id },
+        root = main,
+      })
+    end,
+    worktree_new = function()
+      project.open({
+        cwd = cwd,
+        argv = { "claude", "-r", session_id, "-w" },
+      })
+    end,
+  })
+end
+
+local function fork(cwd, session_id)
+  agent.open({
+    cwd = cwd,
+    fork = true,
+    worktree_current = function(main)
+      project.open({
+        cwd = cwd,
+        argv = { "claude", "-r", session_id, "--fork-session" },
+        root = main,
+      })
+    end,
+    worktree_new = function(main)
+      project.open({
+        cwd = main or cwd,
+        argv = { "claude", "-r", session_id, "--fork-session", "-w" },
+      })
     end,
   })
 end
@@ -54,6 +96,29 @@ rex.action({
     if split == nil then
       error(err, 0)
     end
+  end,
+})
+
+rex.action({
+  name = "claude_fork",
+  title = "Fork Claude...",
+  run = function(ctx)
+    local cwd, session_id = agent.current_session(ctx, {
+      program = "claude",
+      get_session_id = function(command)
+        for i, arg in ipairs(command) do
+          if arg == "--resume" or arg == "-r" then
+            local id = command[i + 1]
+
+            if id and id:match("^%x+%-%x+%-%x+%-%x+%-%x+$") then
+              return id
+            end
+          end
+        end
+      end,
+    })
+
+    fork(cwd, session_id)
   end,
 })
 
@@ -148,7 +213,7 @@ rex.action({
     })
 
     if session then
-      open(session.subtitle, session.id)
+      resume(session.subtitle, session.id)
     end
   end,
 })

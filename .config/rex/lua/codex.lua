@@ -5,18 +5,62 @@ local shell = require("lua.shell")
 local HOME_PATH = os.getenv("HOME")
 local CODEX_PATH = HOME_PATH .. "/.codex"
 
-local function open(cwd, session_id)
+local function open(cwd)
   agent.open({
     cwd = cwd,
     worktree_current = function(main)
-      local argv = session_id and { "codex", "resume", session_id, "-C", cwd } or { "codex" }
-
-      project.open({ cwd = cwd, argv = argv, root = main })
+      project.open({
+        cwd = cwd,
+        argv = { "codex" },
+        root = main,
+      })
     end,
     worktree_new = function()
-      local argv = session_id and { "codex", "fork", session_id, "-C", cwd, "--worktree" } or { "codex", "--worktree" }
+      project.open({
+        cwd = cwd,
+        argv = { "codex", "--worktree" },
+      })
+    end,
+  })
+end
 
-      project.open({ cwd = cwd, argv = argv })
+local function resume(cwd, session_id)
+  agent.open({
+    cwd = cwd,
+    worktree_current = function(main)
+      project.open({
+        cwd = cwd,
+        argv = { "codex", "resume", session_id, "-C", cwd },
+        root = main,
+      })
+    end,
+    worktree_new = function()
+      project.open({
+        cwd = cwd,
+        argv = { "codex", "fork", session_id, "-C", cwd, "--worktree" },
+      })
+    end,
+  })
+end
+
+local function fork(cwd, session_id)
+  agent.open({
+    cwd = cwd,
+    fork = true,
+    worktree_current = function(main)
+      project.open({
+        cwd = cwd,
+        argv = { "codex", "fork", session_id, "-C", cwd },
+        root = main,
+      })
+    end,
+    worktree_new = function(main)
+      local path = main or cwd
+
+      project.open({
+        cwd = path,
+        argv = { "codex", "fork", session_id, "-C", path, "--worktree" },
+      })
     end,
   })
 end
@@ -54,6 +98,29 @@ rex.action({
     if split == nil then
       error(err, 0)
     end
+  end,
+})
+
+rex.action({
+  name = "codex_fork",
+  title = "Fork Codex...",
+  run = function(ctx)
+    local cwd, session_id = agent.current_session(ctx, {
+      program = "codex",
+      get_session_id = function(command)
+        for i, arg in ipairs(command) do
+          if arg == "resume" then
+            local id = command[i + 1]
+
+            if id and id:match("^%x+%-%x+%-%x+%-%x+%-%x+$") then
+              return id
+            end
+          end
+        end
+      end,
+    })
+
+    fork(cwd, session_id)
   end,
 })
 
@@ -115,7 +182,7 @@ rex.action({
     })
 
     if session then
-      open(session.subtitle, session.id)
+      resume(session.subtitle, session.id)
     end
   end,
 })

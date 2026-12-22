@@ -35,11 +35,37 @@ function M.pick_session(opts)
   end
 end
 
+function M.current_session(ctx, opts)
+  local program = opts.program
+  local args = { block_id = ctx.block_id }
+  local process = assert(rex.block.call("com.superlogical.terminal", "process", args))
+  local fg = process.foreground
+
+  if fg == nil or fg.name ~= program then
+    error("The focused pane isn't running " .. program, 0)
+  end
+
+  local resume = assert(rex.block.call("com.superlogical.terminal", "program_resume_records", args))
+
+  for _, record in ipairs(resume.records) do
+    if record.program == program and record.owner.pid == fg.pid and record.owner.name == fg.name then
+      local id = opts.get_session_id(record.reported_command or record.command)
+
+      if id then
+        return record.cwd or fg.cwd, id
+      end
+    end
+  end
+
+  error("No " .. program .. " session to fork in the focused pane", 0)
+end
+
 function M.open(opts)
   if opts.cwd == nil then
     return
   end
 
+  local main
   local ok, dirs = pcall(shell.exec, {
     "git",
     "rev-parse",
@@ -53,9 +79,12 @@ function M.open(opts)
 
     if git_dir ~= common_dir then
       local worktrees = shell.exec({ "git", "worktree", "list", "--porcelain", "-z" }, { cwd = opts.cwd })
-      local main = assert(worktrees:match("^worktree ([^%z]+)"))
 
-      return opts.worktree_current(main)
+      main = assert(worktrees:match("^worktree ([^%z]+)"))
+
+      if not opts.fork then
+        return opts.worktree_current(main)
+      end
     end
   end
 
@@ -68,9 +97,9 @@ function M.open(opts)
   })
 
   if worktree == ":current" then
-    opts.worktree_current()
+    opts.worktree_current(main)
   elseif worktree == ":new" then
-    opts.worktree_new()
+    opts.worktree_new(main)
   end
 end
 
