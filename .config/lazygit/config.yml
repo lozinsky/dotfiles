@@ -1,5 +1,2 @@
-gui:
-  showBottomLine: true
-
 git:
   overrideGpg: true
