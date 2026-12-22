@@ -31,6 +31,34 @@ rex.action({
 })
 
 rex.action({
+  name = "codex_split_right",
+  title = "Split Codex Right",
+  run = function(ctx)
+    local process = rex.block.call("com.superlogical.terminal", "process", {
+      block_id = ctx.block_id,
+    })
+    local split, err = rex.session.new_split({
+      session_id = ctx.session_id,
+      anchor_id = ctx.block_id,
+      direction = "horizontal",
+      side = "after",
+      focus = true,
+      layout = rex.layout.block({
+        flavor = "com.superlogical.terminal.shell",
+        options = {
+          cwd = process.foreground.cwd,
+          command = { "codex" },
+        },
+      }),
+    })
+
+    if split == nil then
+      error(err, 0)
+    end
+  end,
+})
+
+rex.action({
   name = "codex_resume",
   title = "Resume Codex...",
   run = function()
