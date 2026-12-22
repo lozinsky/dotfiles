@@ -31,17 +31,6 @@
       }
     ]
   },
-  "enabledPlugins": {
-    "ponytail@ponytail": true
-  },
-  "extraKnownMarketplaces": {
-    "ponytail": {
-      "source": {
-        "source": "github",
-        "repo": "DietrichGebert/ponytail"
-      }
-    }
-  },
   "autoCompactWindow": 500000,
   "autoMemoryDirectory": "~/.dotfiles/.config/claude/memory",
   "theme": "dark-ansi",
