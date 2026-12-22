@@ -1,13 +1,13 @@
-local shell = require("shell")
+local shell = require("lua.shell")
 
 rex.action({
-  name = "zed_open",
-  title = "Open Zed",
+  name = "sublime_merge_open",
+  title = "Open Sublime Merge",
   run = function(ctx)
     local process = rex.block.call("com.superlogical.terminal", "process", {
       block_id = ctx.block_id,
     })
-    local r, err = shell.exec({ "zed" }, {
+    local r, err = shell.exec({ "smerge" }, {
       cwd = process.foreground.cwd,
     })
 

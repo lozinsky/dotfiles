@@ -1,4 +1,4 @@
-local shell = require("shell")
+local shell = require("lua.shell")
 
 local M = {}
 local RESUME_SESSIONS_LIMIT = 2000

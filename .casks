@@ -136,7 +136,10 @@ if should_brew_install_cask rex-app
 then
   brew install --no-ask --cask rex-app
 
-  ln -sfn "$DOTFILES/.config/rex" "$HOME/.config/rex"
+  mkdir -p "$HOME/.config/rex"
+
+  ln -sf "$DOTFILES/.config/rex/init.lua" "$HOME/.config/rex/init.lua"
+  ln -sfn "$DOTFILES/.config/rex/lua" "$HOME/.config/rex/lua"
 
   defaults write com.superlogical.rex Workspace.appearance -string "dark"
   defaults write com.superlogical.rex Workspace.interfaceStyle -string "useTheme"
@@ -155,4 +158,5 @@ then
   defaults write com.superlogical.rex Workspace.customThemes -data "$(xxd -p "$DOTFILES/.config/rex/themes.json" | tr -d '\n')"
 
   rex skill setup
+  rex terminfo setup
 fi

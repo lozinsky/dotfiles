@@ -1,4 +1,4 @@
-local shell = require("shell")
+local shell = require("lua.shell")
 
 local M = {}
 local HOME_PATH = os.getenv("HOME")

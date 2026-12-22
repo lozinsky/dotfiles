@@ -1,4 +1,4 @@
-local project = require("project")
+local project = require("lua.project")
 
 rex.action({
   name = "nvim_open",

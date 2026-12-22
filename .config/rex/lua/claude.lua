@@ -1,6 +1,6 @@
-local agent = require("agent")
-local project = require("project")
-local shell = require("shell")
+local agent = require("lua.agent")
+local project = require("lua.project")
+local shell = require("lua.shell")
 
 local HOME_PATH = os.getenv("HOME")
 local CLAUDE_PATH = HOME_PATH .. "/.claude"
