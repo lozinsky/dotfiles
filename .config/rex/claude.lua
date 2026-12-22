@@ -6,15 +6,16 @@ local HOME_PATH = os.getenv("HOME")
 local CLAUDE_PATH = HOME_PATH .. "/.claude"
 
 local function open(cwd, session_id)
-  local argv = session_id and { "claude", "--resume", session_id } or { "claude" }
-
   agent.open({
     cwd = cwd,
     worktree_current = function(main)
+      local argv = session_id and { "claude", "-r", session_id } or { "claude" }
+
       project.open({ cwd = cwd, argv = argv, root = main })
     end,
     worktree_new = function()
-      table.insert(argv, "--worktree")
+      local argv = session_id and { "claude", "-r", session_id, "-w" } or { "claude", "-w" }
+
       project.open({ cwd = cwd, argv = argv })
     end,
   })

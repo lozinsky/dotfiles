@@ -9,13 +9,12 @@ local function open(cwd, session_id)
   agent.open({
     cwd = cwd,
     worktree_current = function(main)
-      local argv = session_id and { "codex", "resume", session_id, "--cd", cwd } or { "codex" }
+      local argv = session_id and { "codex", "resume", session_id, "-C", cwd } or { "codex" }
 
       project.open({ cwd = cwd, argv = argv, root = main })
     end,
     worktree_new = function()
-      local argv = session_id and { "codex", "fork", session_id, "--cd", cwd, "--worktree" }
-        or { "codex", "--worktree" }
+      local argv = session_id and { "codex", "fork", session_id, "-C", cwd, "--worktree" } or { "codex", "--worktree" }
 
       project.open({ cwd = cwd, argv = argv })
     end,
