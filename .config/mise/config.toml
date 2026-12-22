@@ -12,7 +12,6 @@ hunk = "latest"
 "npm:mcp-remote" = "latest"
 "npm:svgo" = "latest"
 "npm:sfw" = "latest"
-"npm:skills" = "latest"
 
 [settings]
 safe = true
