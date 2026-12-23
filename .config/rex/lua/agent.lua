@@ -2,6 +2,15 @@ local shell = require("lua.shell")
 
 local M = {}
 local RESUME_SESSIONS_LIMIT = 2000
+local programs = {}
+
+function M.register(program)
+  programs[program] = true
+end
+
+function M.is_agent(program)
+  return programs[program] == true
+end
 
 function M.pick_session(opts)
   local offset = 0

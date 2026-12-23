@@ -1,5 +1,6 @@
 require("lua.claude")
 require("lua.codex")
+require("lua.hunk")
 require("lua.lazygit")
 require("lua.nvim")
 require("lua.sublime-merge")

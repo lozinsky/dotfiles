@@ -63,6 +63,8 @@ local function fork(cwd, session_id)
   })
 end
 
+agent.register("claude")
+
 rex.action({
   name = "claude_open",
   title = "Open Claude...",
