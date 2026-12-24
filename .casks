@@ -148,7 +148,7 @@ then
   defaults write com.superlogical.rex Workspace.terminalFontPointSize -int 15
   defaults write com.superlogical.rex Workspace.terminalUsesDisplayP3 -bool true
   defaults write com.superlogical.rex Workspace.cursorShadersEnabled -bool true
-  defaults write com.superlogical.rex Workspace.appIcon -string "spook"
+  defaults write com.superlogical.rex Workspace.appIcon -string "dark"
   defaults write com.superlogical.rex Workspace.appIconVisibility -string "dockOnly"
   defaults write com.superlogical.rex Workspace.showsActivePaneBorder -bool true
   defaults write com.superlogical.rex Workspace.activePaneBorderColor -string "magenta"
