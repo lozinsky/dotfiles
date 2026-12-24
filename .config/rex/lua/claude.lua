@@ -130,7 +130,6 @@ rex.action({
       load = function(ctx)
         local query = [[
           import { existsSync } from "node:fs"
-          import { open } from "node:fs/promises"
           import { basename } from "node:path"
 
           const [, cwd, limit, offset] = Bun.argv
@@ -142,54 +141,65 @@ rex.action({
 
           files.sort((a, b) => b.lastModified - a.lastModified)
 
+          function lastEntry(data, needle, accept) {
+            for (let at = data.lastIndexOf(needle); at !== -1; ) {
+              const start = data.lastIndexOf(10, at) + 1
+              const end = data.indexOf(10, at)
+
+              try {
+                const entry = JSON.parse(data.toString("utf8", start, end === -1 ? data.length : end))
+
+                if (accept(entry)) return { entry, start }
+              } catch {}
+
+              at = start > 0 ? data.lastIndexOf(needle, start - 1) : -1
+            }
+          }
+
+          function lastValue(data, key) {
+            return lastEntry(data, `"${key}":`, entry => entry?.[key])
+          }
+
+          function lastWorktree(data) {
+            return lastEntry(data, '"type":"worktree-state"', entry => entry?.type === "worktree-state")
+          }
+
           const sessions = []
           let skip = Number(offset)
 
           for (const file of files) {
-            const fields = {}
-            const handle = await open(file.name)
+            const data = Buffer.from(await file.arrayBuffer())
+            const state = lastWorktree(data)
+            const worktree = state?.entry.worktreeSession
+            const last = lastValue(data, "cwd")
+            let path = last?.entry.cwd
 
-            try {
-              for await (const line of handle.readLines()) {
-                let entry
-
-                try {
-                  entry = JSON.parse(line)
-                } catch {
-                  continue
-                }
-
-                if (entry?.type === "worktree-state") {
-                  fields.cwd = entry.worktreeSession?.originalCwd ?? fields.worktreeSession?.originalCwd ?? fields.cwd
-                  fields.worktreeSession = entry.worktreeSession
-                }
-
-                for (const key of ["cwd", "customTitle", "aiTitle", "lastPrompt"]) {
-                  if (entry?.[key]) fields[key] = entry[key]
-                }
-              }
-            } finally {
-              await handle.close()
+            if (state && !(last?.start >= state.start)) {
+              const previous = worktree ?? lastWorktree(data.subarray(0, state.start))?.entry.worktreeSession
+              path = previous?.originalCwd ?? path
             }
 
-            if (!fields.cwd) continue
+            if (!path) continue
             if (skip > 0) {
               skip--
               continue
             }
 
             const id = basename(file.name, ".jsonl")
-            const title = fields.customTitle || fields.aiTitle || fields.lastPrompt || id
-            const { worktreePath, originalCwd } = fields.worktreeSession ?? {}
+            const title =
+              lastValue(data, "customTitle")?.entry.customTitle ||
+              lastValue(data, "aiTitle")?.entry.aiTitle ||
+              lastValue(data, "lastPrompt")?.entry.lastPrompt ||
+              id
 
-            if (worktreePath) {
-              fields.cwd = existsSync(worktreePath + "/.git") ? worktreePath : originalCwd ?? fields.cwd
+            if (worktree?.worktreePath) {
+              path = existsSync(worktree.worktreePath + "/.git") ? worktree.worktreePath : worktree.originalCwd ?? path
             }
 
             sessions.push({
               id,
               title: Array.from(title).slice(0, 120).join(""),
-              subtitle: fields.cwd,
+              subtitle: path,
               detail: id.slice(0, 8),
             })
 
