@@ -15,7 +15,7 @@ function M.pick(opts)
     },
   }
   local walk = [[
-    walk() (
+    walk() {
       for d in "$1"/*/; do
         d=${d%/}
 
@@ -27,7 +27,7 @@ function M.pick(opts)
           walk "$d"
         fi
       done
-    )
+    }
 
     walk "$1"
   ]]
