@@ -4,7 +4,7 @@ add_to_dock() {
   defaults write com.apple.dock persistent-apps -array-add "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$1</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"
 }
 
-osascript -e 'tell application "System Preferences" to quit'
+osascript -e 'tell application id "com.apple.systempreferences" to quit'
 
 # Keyboard: set a key repeat rate
 defaults write -g KeyRepeat -int 2
@@ -25,17 +25,14 @@ defaults write com.apple.dock minimize-to-application -bool true
 defaults write com.apple.dock show-recents -bool false
 
 # Dock: remove all apps
-defaults write com.apple.dock persistent-apps -array ""
+defaults write com.apple.dock persistent-apps -array
 
-add_to_dock "/System/Applications/Safari.app"
+add_to_dock "/Applications/Safari.app"
 add_to_dock "/System/Applications/Mail.app"
 add_to_dock "/Applications/Telegram.app"
 add_to_dock "/Applications/Rex.app"
 add_to_dock "/Applications/Obsidian.app"
-add_to_dock "/System/Applications/Music.App"
-
-# Dashboard: disable
-defaults write com.apple.dashboard mcx-disabled -bool true
+add_to_dock "/System/Applications/Music.app"
 
 # Finder: show all filename extensions
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
@@ -49,7 +46,7 @@ defaults write com.apple.finder ShowPathbar -bool true
 # Finder: when performing a search, search the current folder by default
 defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
 
-for app in Dock Finder Safari
+for app in Dock Finder
 do
   killall "$app" > /dev/null 2>&1
 done

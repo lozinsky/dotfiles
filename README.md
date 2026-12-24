@@ -15,3 +15,9 @@ Run the following command to start the installation
 ```sh
 ~/.dotfiles/install.sh
 ```
+
+## Spotlight
+
+After installation, open **System Settings → Spotlight → Search Privacy**.
+Click **+**, press **Command-Shift-G**, enter `~/Developer`, and press **Return**.
+Select the folder and click **Done**. This excludes the folder and its contents from Spotlight searches.
