@@ -27,10 +27,10 @@ defaults write com.apple.dock show-recents -bool false
 # Dock: remove all apps
 defaults write com.apple.dock persistent-apps -array ""
 
-add_to_dock "/Applications/Rex.app"
 add_to_dock "/System/Applications/Safari.app"
 add_to_dock "/System/Applications/Mail.app"
 add_to_dock "/Applications/Telegram.app"
+add_to_dock "/Applications/Rex.app"
 add_to_dock "/Applications/Obsidian.app"
 add_to_dock "/System/Applications/Music.App"
 
