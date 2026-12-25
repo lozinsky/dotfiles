@@ -8,8 +8,6 @@ rex.action({
       block_id = ctx.block_id,
     }))
 
-    shell.exec({ "zed" }, {
-      cwd = process.foreground.cwd,
-    })
+    shell.exec({ "zed", process.foreground.cwd })
   end,
 })

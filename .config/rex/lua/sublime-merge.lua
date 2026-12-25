@@ -8,8 +8,6 @@ rex.action({
       block_id = ctx.block_id,
     }))
 
-    shell.exec({ "smerge" }, {
-      cwd = process.foreground.cwd,
-    })
+    shell.exec({ "smerge", process.foreground.cwd })
   end,
 })
