@@ -100,7 +100,8 @@ rex.action({
           import { existsSync, statSync } from "node:fs"
 
           const [, home, limit, offset] = Bun.argv
-          const db = new Database(home + "/state_5.sqlite", { readonly: true })
+          const db = new Database(home + "/state_5.sqlite", { readwrite: true, create: false })
+          db.run("PRAGMA query_only = ON")
           const worktrees = home + "/worktrees/"
           const roots = db.query(`
             SELECT DISTINCT cwd FROM threads
