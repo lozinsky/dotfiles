@@ -63,7 +63,7 @@ function M.open(opts)
     return
   end
 
-  local project_session_label = (opts.root or opts.cwd):match("[^/]+$")
+  local project_session_label = (opts.main_worktree or opts.cwd):match("[^/]+$")
   local sessions = assert(rex.call("session.list", {}))
 
   local layout = rex.layout.block({

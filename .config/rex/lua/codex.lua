@@ -8,38 +8,16 @@ local CODEX_PATH = HOME_PATH .. "/.codex"
 local function open(cwd)
   agent.open({
     cwd = cwd,
-    worktree_current = function(main)
-      project.open({
-        cwd = cwd,
-        argv = { "codex" },
-        root = main,
-      })
-    end,
-    worktree_new = function()
-      project.open({
-        cwd = cwd,
-        argv = { "codex", "--worktree" },
-      })
-    end,
+    argv = { "codex" },
+    worktree_argv = { "codex", "--worktree" },
   })
 end
 
 local function resume(cwd, session_id)
   agent.open({
     cwd = cwd,
-    worktree_current = function(main)
-      project.open({
-        cwd = cwd,
-        argv = { "codex", "resume", session_id, "-C", cwd },
-        root = main,
-      })
-    end,
-    worktree_new = function()
-      project.open({
-        cwd = cwd,
-        argv = { "codex", "fork", session_id, "-C", cwd, "--worktree" },
-      })
-    end,
+    argv = { "codex", "resume", session_id, "-C", "." },
+    worktree_argv = { "codex", "fork", session_id, "-C", ".", "--worktree" },
   })
 end
 
@@ -47,21 +25,8 @@ local function fork(cwd, session_id)
   agent.open({
     cwd = cwd,
     fork = true,
-    worktree_current = function(main)
-      project.open({
-        cwd = cwd,
-        argv = { "codex", "fork", session_id, "-C", cwd },
-        root = main,
-      })
-    end,
-    worktree_new = function(main)
-      local path = main or cwd
-
-      project.open({
-        cwd = path,
-        argv = { "codex", "fork", session_id, "-C", path, "--worktree" },
-      })
-    end,
+    argv = { "codex", "fork", session_id, "-C", "." },
+    worktree_argv = { "codex", "fork", session_id, "-C", ".", "--worktree" },
   })
 end
 

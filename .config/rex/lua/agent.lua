@@ -85,41 +85,46 @@ function M.open(opts)
     return
   end
 
-  local main
+  local worktree = opts.cwd
+  local main_worktree = opts.cwd
   local ok, dirs = pcall(shell.exec, {
     "git",
     "rev-parse",
     "--path-format=absolute",
+    "--show-toplevel",
     "--git-dir",
     "--git-common-dir",
   }, { cwd = opts.cwd })
 
   if ok then
-    local git_dir, common_dir = dirs:match("^(.-)\n(.+)$")
+    local toplevel, git_dir, common_dir = dirs:match("^(.-)\n(.-)\n(.+)$")
+
+    worktree = toplevel
+    main_worktree = toplevel
 
     if git_dir ~= common_dir then
-      local worktrees = shell.exec({ "git", "worktree", "list", "--porcelain", "-z" }, { cwd = opts.cwd })
+      local worktrees = shell.exec({ "git", "worktree", "list", "--porcelain", "-z" }, { cwd = worktree })
 
-      main = assert(worktrees:match("^worktree ([^%z]+)"))
-
-      if not opts.fork then
-        return opts.worktree_current(main)
-      end
+      main_worktree = assert(worktrees:match("^worktree ([^%z]+)"))
     end
   end
 
-  local worktree = rex.ui.pick({
-    title = "Open in",
-    items = {
-      { id = ":current", title = "Use current Git worktree", subtitle = opts.cwd },
-      { id = ":new", title = "Create new Git worktree" },
-    },
-  })
+  local target = ":current"
 
-  if worktree == ":current" then
-    opts.worktree_current(main)
-  elseif worktree == ":new" then
-    opts.worktree_new(main)
+  if opts.fork or worktree == main_worktree then
+    target = rex.ui.pick({
+      title = "Open in",
+      items = {
+        { id = ":current", title = "Use current Git worktree", subtitle = worktree },
+        { id = ":new", title = "Create new Git worktree" },
+      },
+    })
+  end
+
+  if target == ":current" then
+    project.open({ cwd = worktree, main_worktree = main_worktree, argv = opts.argv })
+  elseif target == ":new" then
+    project.open({ cwd = main_worktree, argv = opts.worktree_argv })
   end
 end
 
