@@ -4,16 +4,19 @@ local M = {}
 local HOME_PATH = os.getenv("HOME")
 local PROJECTS_PATH = HOME_PATH .. "/Developer"
 
+local function project_item(path)
+  return {
+    id = path,
+    title = path:match("[^/]+$"),
+    subtitle = "~" .. path:sub(#HOME_PATH + 1),
+    icon = "folder",
+  }
+end
+
 function M.pick(opts)
   opts = opts or {}
 
-  local projects = {
-    {
-      id = HOME_PATH .. "/.dotfiles",
-      title = "~/.dotfiles",
-      icon = "folder",
-    },
-  }
+  local projects = { project_item(HOME_PATH .. "/.dotfiles") }
   local walk = [[
     walk() {
       for d in "$1"/*/; do
@@ -33,7 +36,7 @@ function M.pick(opts)
   ]]
 
   for p in shell.exec({ "sh", "-c", walk, "sh", PROJECTS_PATH }):gmatch("[^\n]+") do
-    table.insert(projects, { id = p, title = p:sub(#PROJECTS_PATH + 2), icon = "folder" })
+    table.insert(projects, project_item(p))
   end
 
   table.sort(projects, function(a, b)
