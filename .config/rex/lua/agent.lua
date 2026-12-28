@@ -1,3 +1,4 @@
+local project = require("lua.project")
 local shell = require("lua.shell")
 
 local M = {}
@@ -17,15 +18,25 @@ function M.pick_session(opts)
 
   while true do
     local sessions = opts.load({ limit = RESUME_SESSIONS_LIMIT, offset = offset })
+    local items = {}
 
-    if #sessions == RESUME_SESSIONS_LIMIT then
-      sessions[RESUME_SESSIONS_LIMIT] = { id = ":more", title = "Older sessions..." }
+    for i, s in ipairs(sessions) do
+      items[i] = {
+        id = s.id,
+        title = s.title,
+        subtitle = project.display_path(s.cwd),
+        detail = s.detail,
+      }
+    end
+
+    if #items == RESUME_SESSIONS_LIMIT then
+      items[RESUME_SESSIONS_LIMIT] = { id = ":more", title = "Older sessions..." }
     end
 
     local id = rex.ui.pick({
       title = opts.title,
       placeholder = "Filter sessions...",
-      items = sessions,
+      items = items,
     })
 
     if id == nil then

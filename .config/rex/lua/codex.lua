@@ -162,7 +162,7 @@ rex.action({
 
           const items = sessions.map(({ cwd, git_origin_url, ...item }) => ({
             ...item,
-            subtitle: checkout(cwd, git_origin_url),
+            cwd: checkout(cwd, git_origin_url),
           }))
 
           console.log(JSON.stringify(items))
@@ -181,7 +181,7 @@ rex.action({
     })
 
     if session then
-      resume(session.subtitle, session.id)
+      resume(session.cwd, session.id)
     end
   end,
 })

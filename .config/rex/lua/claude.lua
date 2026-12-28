@@ -199,7 +199,7 @@ rex.action({
             sessions.push({
               id,
               title: Array.from(title).slice(0, 120).join(""),
-              subtitle: path,
+              cwd: path,
               detail: id.slice(0, 8),
             })
 
@@ -222,7 +222,7 @@ rex.action({
     })
 
     if session then
-      resume(session.subtitle, session.id)
+      resume(session.cwd, session.id)
     end
   end,
 })

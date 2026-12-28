@@ -8,9 +8,17 @@ local function project_item(path)
   return {
     id = path,
     title = path:match("[^/]+$"),
-    subtitle = "~" .. path:sub(#HOME_PATH + 1),
+    subtitle = M.display_path(path),
     icon = "folder",
   }
+end
+
+function M.display_path(path)
+  if path == HOME_PATH or path:sub(1, #HOME_PATH + 1) == HOME_PATH .. "/" then
+    return "~" .. path:sub(#HOME_PATH + 1)
+  end
+
+  return path
 end
 
 function M.pick(opts)
