@@ -1,11 +1,9 @@
+local project = require("lua.project")
+
 rex.action({
   name = "terminal_browser_split_right",
   title = "Split Terminal Browser Right",
   run = function(ctx)
-    local process = assert(rex.block.call("com.superlogical.terminal", "process", {
-      block_id = ctx.block_id,
-    }))
-
     assert(rex.session.new_split({
       session_id = ctx.session_id,
       anchor_id = ctx.block_id,
@@ -15,7 +13,7 @@ rex.action({
       layout = rex.layout.block({
         flavor = "com.superlogical.terminal.shell",
         options = {
-          cwd = process.foreground.cwd,
+          cwd = project.root(ctx),
           command = { "terminal-browser", "open", "about:blank" },
         },
       }),

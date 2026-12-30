@@ -13,6 +13,35 @@ local function project_item(path)
   }
 end
 
+function M.worktree(cwd)
+  local ok, dirs = pcall(shell.exec, {
+    "git",
+    "rev-parse",
+    "--path-format=absolute",
+    "--show-toplevel",
+    "--git-dir",
+    "--git-common-dir",
+  }, { cwd = cwd })
+
+  if not ok then
+    return cwd, false
+  end
+
+  local root, git_dir, git_common_dir = dirs:match("^(.-)\n(.-)\n(.+)$")
+
+  return root or cwd, git_dir ~= git_common_dir
+end
+
+function M.root(ctx)
+  local process = assert(rex.block.call("com.superlogical.terminal", "process", {
+    block_id = ctx.block_id,
+  }))
+  local foreground = assert(process.foreground, "No foreground process in the focused pane")
+  local root = M.worktree(foreground.cwd)
+
+  return root
+end
+
 function M.display_path(path)
   if path == HOME_PATH or path:sub(1, #HOME_PATH + 1) == HOME_PATH .. "/" then
     return "~" .. path:sub(#HOME_PATH + 1)

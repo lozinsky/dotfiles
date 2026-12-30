@@ -1,11 +1,9 @@
+local project = require("lua.project")
+
 rex.action({
   name = "lazygit_open",
   title = "Open Lazygit",
   run = function(ctx)
-    local process = assert(rex.block.call("com.superlogical.terminal", "process", {
-      block_id = ctx.block_id,
-    }))
-
     assert(rex.session.new_layer({
       session_id = ctx.session_id,
       window_id = ctx.window_id,
@@ -14,7 +12,7 @@ rex.action({
       layout = rex.layout.block({
         flavor = "com.superlogical.terminal.shell",
         options = {
-          cwd = process.foreground.cwd,
+          cwd = project.root(ctx),
           command = { "lazygit" },
         },
       }),

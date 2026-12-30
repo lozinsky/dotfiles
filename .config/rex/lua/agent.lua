@@ -59,20 +59,20 @@ function M.current_session(ctx, opts)
   local program = opts.program
   local args = { block_id = ctx.block_id }
   local process = assert(rex.block.call("com.superlogical.terminal", "process", args))
-  local fg = process.foreground
+  local foreground = process.foreground
 
-  if fg == nil or fg.name ~= program then
+  if foreground == nil or foreground.name ~= program then
     error("The focused pane isn't running " .. program, 0)
   end
 
   local resume = assert(rex.block.call("com.superlogical.terminal", "program_resume_records", args))
 
   for _, record in ipairs(resume.records) do
-    if record.program == program and record.owner.pid == fg.pid and record.owner.name == fg.name then
+    if record.program == program and record.owner.pid == foreground.pid and record.owner.name == foreground.name then
       local id = opts.get_session_id(record.reported_command or record.command)
 
       if id then
-        return record.cwd or fg.cwd, id
+        return record.cwd or foreground.cwd, id
       end
     end
   end
@@ -85,28 +85,13 @@ function M.open(opts)
     return
   end
 
-  local worktree = opts.cwd
-  local main_worktree = opts.cwd
-  local ok, dirs = pcall(shell.exec, {
-    "git",
-    "rev-parse",
-    "--path-format=absolute",
-    "--show-toplevel",
-    "--git-dir",
-    "--git-common-dir",
-  }, { cwd = opts.cwd })
+  local worktree, linked = project.worktree(opts.cwd)
+  local main_worktree = worktree
 
-  if ok then
-    local toplevel, git_dir, common_dir = dirs:match("^(.-)\n(.-)\n(.+)$")
+  if linked then
+    local worktrees = shell.exec({ "git", "worktree", "list", "--porcelain", "-z" }, { cwd = worktree })
 
-    worktree = toplevel
-    main_worktree = toplevel
-
-    if git_dir ~= common_dir then
-      local worktrees = shell.exec({ "git", "worktree", "list", "--porcelain", "-z" }, { cwd = worktree })
-
-      main_worktree = assert(worktrees:match("^worktree ([^%z]+)"))
-    end
+    main_worktree = assert(worktrees:match("^worktree ([^%z]+)"))
   end
 
   local target = ":current"

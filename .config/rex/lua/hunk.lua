@@ -1,3 +1,4 @@
+local project = require("lua.project")
 local agent = require("lua.agent")
 
 rex.action({
@@ -7,9 +8,9 @@ rex.action({
     local process = assert(rex.block.call("com.superlogical.terminal", "process", {
       block_id = ctx.block_id,
     }))
-    local fg = assert(process.foreground, "No foreground process in the focused pane")
+    local foreground = assert(process.foreground, "No foreground process in the focused pane")
 
-    if not agent.is_agent(fg.name) then
+    if not agent.is_agent(foreground.name) then
       error("Run Split Hunk Right from an agent pane", 0)
     end
 
@@ -22,12 +23,12 @@ rex.action({
       layout = rex.layout.block({
         flavor = "com.superlogical.terminal.shell",
         options = {
-          cwd = fg.cwd,
+          cwd = project.worktree(foreground.cwd),
           command = { "hunk", "diff", "HEAD", "--watch" },
           env = {
             HUNK_CALLBACK_BLOCK = ctx.block_id,
-            HUNK_CALLBACK_PID = fg.pid,
-            HUNK_CALLBACK_PROGRAM = fg.name,
+            HUNK_CALLBACK_PID = foreground.pid,
+            HUNK_CALLBACK_PROGRAM = foreground.name,
           },
         },
       }),
