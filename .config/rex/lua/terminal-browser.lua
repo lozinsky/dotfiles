@@ -5,7 +5,6 @@ rex.action({
   title = "Split Terminal Browser Right",
   run = function(ctx)
     assert(rex.session.new_split({
-      session_id = ctx.session_id,
       anchor_id = ctx.block_id,
       direction = "horizontal",
       side = "after",
@@ -13,7 +12,7 @@ rex.action({
       layout = rex.layout.block({
         flavor = "com.superlogical.terminal.shell",
         options = {
-          cwd = project.root(ctx),
+          cwd = project.root(),
           command = { "terminal-browser", "open", "about:blank" },
         },
       }),

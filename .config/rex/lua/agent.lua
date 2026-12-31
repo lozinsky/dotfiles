@@ -55,17 +55,16 @@ function M.pick_session(opts)
   end
 end
 
-function M.current_session(ctx, opts)
+function M.current_session(opts)
   local program = opts.program
-  local args = { block_id = ctx.block_id }
-  local process = assert(rex.block.call("com.superlogical.terminal", "process", args))
+  local process = assert(rex.block.call("com.superlogical.terminal", "process"))
   local foreground = process.foreground
 
   if foreground == nil or foreground.name ~= program then
     error("The focused pane isn't running " .. program, 0)
   end
 
-  local resume = assert(rex.block.call("com.superlogical.terminal", "program_resume_records", args))
+  local resume = assert(rex.block.call("com.superlogical.terminal", "program_resume_records"))
 
   for _, record in ipairs(resume.records) do
     if record.program == program and record.owner.pid == foreground.pid and record.owner.name == foreground.name then

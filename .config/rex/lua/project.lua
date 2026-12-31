@@ -1,8 +1,8 @@
 local shell = require("lua.shell")
 
 local M = {}
-local HOME_PATH = os.getenv("HOME")
-local PROJECTS_PATH = HOME_PATH .. "/Developer"
+local HOME_DIR = rex.fs.home_dir()
+local PROJECTS_DIR = HOME_DIR .. "/Developer"
 
 local function project_item(path)
   return {
@@ -32,10 +32,8 @@ function M.worktree(cwd)
   return root or cwd, git_dir ~= git_common_dir
 end
 
-function M.root(ctx)
-  local process = assert(rex.block.call("com.superlogical.terminal", "process", {
-    block_id = ctx.block_id,
-  }))
+function M.root()
+  local process = assert(rex.block.call("com.superlogical.terminal", "process"))
   local foreground = assert(process.foreground, "No foreground process in the focused pane")
   local root = M.worktree(foreground.cwd)
 
@@ -43,8 +41,8 @@ function M.root(ctx)
 end
 
 function M.display_path(path)
-  if path == HOME_PATH or path:sub(1, #HOME_PATH + 1) == HOME_PATH .. "/" then
-    return "~" .. path:sub(#HOME_PATH + 1)
+  if path == HOME_DIR or path:sub(1, #HOME_DIR + 1) == HOME_DIR .. "/" then
+    return "~" .. path:sub(#HOME_DIR + 1)
   end
 
   return path
@@ -53,28 +51,25 @@ end
 function M.pick(opts)
   opts = opts or {}
 
-  local projects = { project_item(HOME_PATH .. "/.dotfiles") }
-  local walk = [[
-    walk() {
-      for d in "$1"/*/; do
-        d=${d%/}
+  local projects = { project_item(HOME_DIR .. "/.dotfiles") }
 
-        if [ ! -d "$d" ] || [ -L "$d" ] || [ "${d##*/}" = node_modules ]; then
-          continue
-        elif [ -e "$d/.git" ]; then
-          echo "$d"
+  local function walk(dir)
+    for _, entry in ipairs(rex.fs.list(dir) or {}) do
+      local name = entry.name
+
+      if entry.kind == "directory" and not entry.link and name ~= "node_modules" and name:sub(1, 1) ~= "." then
+        local path = dir .. "/" .. name
+
+        if rex.fs.exists(path .. "/.git") then
+          table.insert(projects, project_item(path))
         else
-          walk "$d"
-        fi
-      done
-    }
-
-    walk "$1"
-  ]]
-
-  for p in shell.exec({ "sh", "-c", walk, "sh", PROJECTS_PATH }):gmatch("[^\n]+") do
-    table.insert(projects, project_item(p))
+          walk(path)
+        end
+      end
+    end
   end
+
+  walk(PROJECTS_DIR)
 
   table.sort(projects, function(a, b)
     return a.id:lower() < b.id:lower()
@@ -93,7 +88,7 @@ function M.open(opts)
   end
 
   local project_session_label = (opts.main_worktree or opts.cwd):match("[^/]+$")
-  local sessions = assert(rex.call("session.list", {}))
+  local sessions = assert(rex.session.list({}))
 
   local layout = rex.layout.block({
     flavor = "com.superlogical.terminal.shell",
@@ -108,7 +103,7 @@ function M.open(opts)
       }))
 
       -- https://discord.com/channels/1546797889009881158/1560295127203717161
-      rex.exec({ "sleep", "0.2" })
+      rex.sleep(0.2)
       rex.client.queue("session.select", {
         session_id = s.session_id,
         window_id = window.window_id,
@@ -117,7 +112,7 @@ function M.open(opts)
     end
   end
 
-  local session = assert(rex.call("session.create", {
+  local session = assert(rex.session.create({
     label = project_session_label,
     initial_windows = {
       { layout = layout },

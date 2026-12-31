@@ -2,8 +2,7 @@ local agent = require("lua.agent")
 local project = require("lua.project")
 local shell = require("lua.shell")
 
-local HOME_PATH = os.getenv("HOME")
-local CODEX_PATH = HOME_PATH .. "/.codex"
+local CODEX_DIR = rex.fs.home_dir() .. "/.codex"
 
 local function open(cwd)
   agent.open({
@@ -45,7 +44,6 @@ rex.action({
   title = "Split Codex Right",
   run = function(ctx)
     assert(rex.session.new_split({
-      session_id = ctx.session_id,
       anchor_id = ctx.block_id,
       direction = "horizontal",
       side = "after",
@@ -53,7 +51,7 @@ rex.action({
       layout = rex.layout.block({
         flavor = "com.superlogical.terminal.shell",
         options = {
-          cwd = project.root(ctx),
+          cwd = project.root(),
           command = { "codex" },
         },
       }),
@@ -64,8 +62,8 @@ rex.action({
 rex.action({
   name = "codex_fork",
   title = "Fork Codex...",
-  run = function(ctx)
-    local cwd, session_id = agent.current_session(ctx, {
+  run = function()
+    local cwd, session_id = agent.current_session({
       program = "codex",
       get_session_id = function(command)
         for i, arg in ipairs(command) do
@@ -133,7 +131,7 @@ rex.action({
           "bun",
           "-e",
           query,
-          CODEX_PATH,
+          CODEX_DIR,
           tostring(ctx.limit),
           tostring(ctx.offset),
         })

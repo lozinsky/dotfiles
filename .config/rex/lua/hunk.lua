@@ -5,9 +5,7 @@ rex.action({
   name = "hunk_split_right",
   title = "Split Hunk Right",
   run = function(ctx)
-    local process = assert(rex.block.call("com.superlogical.terminal", "process", {
-      block_id = ctx.block_id,
-    }))
+    local process = assert(rex.block.call("com.superlogical.terminal", "process"))
     local foreground = assert(process.foreground, "No foreground process in the focused pane")
 
     if not agent.is_agent(foreground.name) then
@@ -15,7 +13,6 @@ rex.action({
     end
 
     assert(rex.session.new_split({
-      session_id = ctx.session_id,
       anchor_id = ctx.block_id,
       direction = "horizontal",
       side = "after",
