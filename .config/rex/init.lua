@@ -1,4 +1,3 @@
-require("lua.claude")
 require("lua.codex")
 require("lua.hunk")
 require("lua.lazygit")
