@@ -10,7 +10,15 @@ vim.api.nvim_create_autocmd("PackChanged", {
   end,
 })
 
-vim.pack.add({ "https://github.com/dmtrKovalenko/fff" })
+local stable = vim.version.range("*")
+
+function stable:has(version)
+  return version.prerelease == nil
+end
+
+vim.pack.add({
+  { src = "https://github.com/dmtrKovalenko/fff", version = stable },
+})
 
 vim.keymap.set("n", "ff", function()
   require("fff").find_files()
